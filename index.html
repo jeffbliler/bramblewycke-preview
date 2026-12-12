@@ -15,8 +15,8 @@
 <meta property="og:description" content="Bramblewycke is a virtual artisan village and maker community. Walk the lane, browse craft cottages, and visit Story Loom Legacy.">
 <meta property="og:url" content="https://bramblewycke.com/">
 <meta property="og:image" content="https://bramblewycke.com/assets/og.jpg">
-<meta property="og:image:width" content="720">
-<meta property="og:image:height" content="960">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bramblewycke | Virtual Artisan Village &amp; Maker Community">
 <meta name="twitter:description" content="Bramblewycke is a virtual artisan village and maker community. Walk the lane, browse craft cottages, and visit Story Loom Legacy.">
@@ -27,9 +27,9 @@
 <script>
 (function () {
   var h = (location.hash || "").replace(/^#/, "").toLowerCase();
-  var lane = (!h && /(?:^|[?&])at=/.test(location.search)) || h === "square" || h === "village" || h === "lane";
+  var lane = (!h && /(?:^|[?&])at=/.test(location.search)) || h === "square" || h === "village" || h === "lane" || h === "potter" || h === "blacksmith" || h === "weaver" || h === "storyloom" || h === "story-loom";
   var journal = h === "journal" || h === "build-journal";
-  var cottage = {"cottage-4":1,"story-loom":1,"storyloom":1,"story-loom-legacy":1,"claim-cottage":1,"ollie-and-andy":1,"year-you-arrived":1,"grandmothers-table":1,"grandmother-s-table":1};
+  var cottage = {"cottage-4":1,"story-loom-legacy":1,"claim-cottage":1,"ollie-and-andy":1,"year-you-arrived":1,"grandmothers-table":1,"grandmother-s-table":1};
   var root = document.documentElement;
   root.classList.remove("show-directory", "show-cottage", "show-journal", "show-lane");
   if (lane) root.classList.add("show-lane");
@@ -143,55 +143,60 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
 <link rel="stylesheet" href="assets/world.css">
 </head>
 <body>
-<canvas id="c" aria-label="Bramblewycke lane"></canvas>
-<header class="top">
-  <h1 class="sr">Bramblewycke village lane</h1>
-  <a class="brand" href="#directory">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2a1c10"/><path d="M16 5c1 6 4 8 9 9-5 2-8 6-9 13-1-7-4-11-9-13 5-1 8-3 9-9z" fill="#d7b15a"/><path d="M16 8c.6 4 2.4 5.4 5.6 6.1C18.4 15.2 16.6 18 16 23c-.6-5-2.4-7.8-5.6-8.9C13.6 13.4 15.4 12 16 8z" fill="#6f9a3a"/></svg>
-    <span><b>Bramblewycke</b><small>Virtual artisan village</small></span>
-  </a>
-  <nav class="lane-nav" aria-label="Village">
-    <a href="#square" data-nav="square">Village Square</a>
-    <a href="#directory" data-nav="directory">Directory</a>
-    <a href="#founding" data-nav="founding">Founding Villagers</a>
-    <a href="#journal" data-nav="journal">Build Journal</a>
+<section id="world" class="world" data-place="square" aria-label="Village Square">
+  <div class="stage" id="stage">
+    <div class="stage-shift" id="stageShift">
+      <img class="stage-img day" src="assets/bw-village-day.webp" width="1280" height="720" alt="Bramblewycke Village Square in daylight, living roofs and a stone canal between the ateliers">
+      <img class="stage-img dusk" src="assets/bw-village-twilight.webp" width="1280" height="720" alt="The same Bramblewycke Village Square at golden hour, lanterns lit along the canal">
+      <img class="stage-img cottage" data-cottage="potter" alt="Cottage 1, the Potter's atelier, limestone and glass beside lavender" width="1280" height="720" data-src="assets/bw-cottage-potter.webp">
+      <img class="stage-img cottage" data-cottage="blacksmith" alt="Cottage 2, the Blacksmith's forge pavilion, firelight in a round stone workshop" width="1280" height="720" data-src="assets/bw-cottage-blacksmith.webp">
+      <img class="stage-img cottage" data-cottage="weaver" alt="Cottage 3, the Weaver's textile atelier, cloth and light along the garden" width="1280" height="720" data-src="assets/bw-cottage-weaver.webp">
+      <img class="stage-img cottage" data-cottage="storyloom" alt="Cottage 4, Story Loom Legacy, an open library atelier under a living roof" width="1280" height="720" data-src="assets/bw-cottage-storyloom.webp">
+    </div>
+    <canvas id="atmo" aria-hidden="true"></canvas>
+    <div class="grade" aria-hidden="true"></div>
+    <div class="pins" id="pins">
+      <button type="button" class="pin" style="left:18%;top:44%" data-dest="potter">Cottage 1 · The Potter</button>
+      <button type="button" class="pin" style="left:34%;top:36%" data-dest="weaver">Cottage 3 · The Weaver</button>
+      <button type="button" class="pin" style="left:70%;top:34%" data-dest="storyloom">Cottage 4 · Story Loom</button>
+      <button type="button" class="pin" style="left:82%;top:48%" data-dest="blacksmith">Cottage 2 · The Blacksmith</button>
+    </div>
+  </div>
+  <header class="world-bar">
+    <a class="brand" href="#directory">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1e3a2f"/><path d="M16 5c1 6 4 8 9 9-5 2-8 6-9 13-1-7-4-11-9-13 5-1 8-3 9-9z" fill="#d7e7c8"/><path d="M16 8c.6 4 2.4 5.4 5.6 6.1C18.4 15.2 16.6 18 16 23c-.6-5-2.4-7.8-5.6-8.9C13.6 13.4 15.4 12 16 8z" fill="#6f9a3a"/></svg>
+      <span><b>BRAMBLEWYCKE</b><small>Biophilic artisan village</small></span>
+    </a>
+    <nav class="lane-nav" aria-label="Village">
+      <a href="#square" data-nav="square">Village Square</a>
+      <a href="#directory" data-nav="directory">Directory</a>
+      <a href="#founding" data-nav="founding">Founding Villagers</a>
+      <a href="#journal" data-nav="journal">Build Journal</a>
+    </nav>
+    <div class="tod" role="group" aria-label="Time of day">
+      <span class="tod-label">Auto (Local Time)</span>
+      <button type="button" data-tod="auto">Auto</button>
+      <button type="button" data-tod="morning">Morning</button>
+      <button type="button" data-tod="midday">Midday</button>
+      <button type="button" data-tod="twilight">Twilight</button>
+      <button type="button" data-tod="night">Night</button>
+    </div>
+  </header>
+  <aside class="loom-float" id="loomFloat" hidden>
+    <p class="star">★ Founding Villager #1</p>
+    <h2>Story Loom Legacy</h2>
+    <p>The shopkeeper has the door open, and Jeff is here. The shelf holds The Adventures of Ollie and Andy, The Year You Arrived, and Grandmother's Table.</p>
+    <a class="btn solid" href="https://storyloomlegacy.com" target="_blank" rel="noopener noreferrer">Visit Story Loom Legacy -&gt;</a>
+    <a class="btn ghost" href="#cottage-4">Open the shelf -&gt;</a>
+  </aside>
+  <nav class="dock" aria-label="Walk the cottages">
+    <button type="button" data-dest="square" class="on">Village Square</button>
+    <button type="button" data-dest="potter">Cottage 1 · The Potter</button>
+    <button type="button" data-dest="blacksmith">Cottage 2 · The Blacksmith</button>
+    <button type="button" data-dest="weaver">Cottage 3 · The Weaver</button>
+    <button type="button" data-dest="storyloom">Cottage 4 · Story Loom</button>
   </nav>
-  <div class="open"><span class="dot"></span><span id="stHead">Lane: <b>4 stalls open</b></span><br><span class="away" id="stSub">Potter · Smith · Weaver · Story Loom</span></div>
-</header>
-<div id="hint" class="gone">You're walking it yourself.<br><span style="font-size:16px">Hold <b>▲</b> to walk · ◀ ▶ to turn · swipe to look · keys: W A S D / arrows</span></div>
-<div id="begin"><button id="beginBtn">▶ Begin the walk</button><span id="beginNote">Tap to start, with sound. The walk visits all four cottages, and it also starts by itself in a few seconds.</span></div>
-<div id="jump" role="navigation" aria-label="Walk to a cottage"><button class="ar" id="jPrev" aria-label="Previous stop">‹</button><button data-go="0">Gate</button><button data-go="1">Potter</button><button data-go="2">Blacksmith</button><button data-go="3">Weaver</button><button data-go="4">Story Loom</button><button class="ar" id="jNext" aria-label="Next stop">›</button></div>
-<div id="craft"></div>
-<div id="stop" class="gone"></div>
-<div id="dist"></div>
-<div id="dlg" role="dialog" aria-live="polite">
-  <button id="close" aria-label="Close">×</button>
-  <div class="who"><img id="face" alt="Shopkeeper at the cottage door" width="180" height="210"><div><div class="n">The Shopkeeper</div><div class="s" id="whoSub">● Open · the artisan is here with me today</div><p id="foundingBadge" class="founding" hidden>★ Founding Villager #1</p></div></div>
-  <div class="with"><img id="withImg" alt="The artisan beside the shopkeeper" width="112" height="128"><span><b id="withName">The Potter</b> · <span id="withWhat">here beside the shopkeeper today</span><br><i id="withNote">sample avatar · no real villager yet</i></span></div>
-  <div id="say"></div>
-  <button id="hear" hidden>🔊 Playing…</button>
-  <button id="startChat" type="button">💬 Start a conversation</button>
-  <div class="work" id="workStrip"></div>
-  <div class="note" id="workNote"></div>
-  <a id="loomLink" class="loom-out" href="https://storyloomlegacy.com" target="_blank" rel="noopener noreferrer" hidden>Visit Story Loom Legacy -&gt;</a>
-</div>
-<section id="chat" role="dialog" aria-label="Conversation at the stall" aria-modal="false">
-  <header><div><b id="chatTitle">The stall</b><small id="chatSub">Sample preview</small></div><button id="chatClose" type="button" aria-label="Close conversation">×</button></header>
-  <div id="chatWho" role="tablist" aria-label="Who are you talking to?"></div>
-  <div id="chatLog" aria-live="polite"></div>
-  <div id="chatChips" aria-label="Quick questions"></div>
-  <div id="chatBar"><input id="chatInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocorrect="on" maxlength="300" placeholder="Ask anything…" aria-label="Your message"><button id="chatSend" type="button" aria-label="Send">Send</button></div>
 </section>
-<div class="pad">
-  <button class="f" data-k="f" aria-label="Walk forward">▲</button>
-  <button class="l" data-k="l" aria-label="Turn left">◀</button>
-  <button class="b" data-k="b" aria-label="Walk back">▼</button>
-  <button class="r" data-k="r" aria-label="Turn right">▶</button>
-</div>
-<div class="act"><button id="own">🚶 Walk it myself</button><button id="talk" hidden>💬 Talk</button></div>
-<script type="application/json" id="workData">{"stalls": [{"id": "potter", "label": "Sample work", "craftLine": "Made slowly, by hand, and left a little imperfect, the way old souls like it.", "note": "Sample pictures and sample avatars stand in until real villagers add their own. Nothing is for sale in version one.", "what": "potter, here beside the shopkeeper today", "lineLabel": null, "cardTop": "SAMPLE WORK", "cardBottom": "not a real villager's work", "artisanSrc": "assets/potter-artisan.webp", "faceSrc": "assets/potter-face.webp", "items": [{"title": "Hand-thrown clay jug", "src": "assets/potter-clay-jug.webp", "alt": "Speckled stoneware jug and cup on linen, sample pottery from the Hearth and Clay stall", "w": 480, "h": 640}, {"title": "Woven willow basket", "src": "assets/potter-willow-basket.webp", "alt": "Sample photograph of a woven willow basket on the potter's board", "w": 480, "h": 640}, {"title": "Carved wooden spoons", "src": "assets/potter-wooden-spoons.webp", "alt": "Sample photograph of carved wooden spoons on the potter's board", "w": 480, "h": 640}], "artisanAlt": "Sample potter standing at the cottage stall", "artisanW": 454, "artisanH": 832, "faceAlt": "Portrait of the potter, a sample avatar", "faceW": 112, "faceH": 128}, {"id": "blacksmith", "label": "Sample work", "craftLine": "Heated, hammered and shaped by hand at the forge, made to hang by a hearth for a lifetime.", "note": "Sample pictures and sample avatars stand in until real villagers add their own. Nothing is for sale in version one.", "what": "blacksmith, here beside the shopkeeper today", "lineLabel": null, "cardTop": "SAMPLE WORK", "cardBottom": "not a real villager's work", "artisanSrc": "assets/blacksmith-artisan.webp", "faceSrc": "assets/blacksmith-face.webp", "items": [{"title": "Hand-forged hearth hook", "src": "assets/blacksmith-hearth-hook.webp", "alt": "Hand-forged iron hearth hook with a twisted stem, sample work from the blacksmith's stall", "w": 480, "h": 640}, {"title": "Wrought-iron candlestick", "src": "assets/blacksmith-candlestick.webp", "alt": "Sample photograph of a wrought-iron candlestick on the blacksmith's board", "w": 480, "h": 640}, {"title": "Hammered iron hinge", "src": "assets/blacksmith-hinge.webp", "alt": "Sample photograph of a hammered iron hinge on the blacksmith's board", "w": 480, "h": 640}], "artisanAlt": "Sample blacksmith standing at the forge stall", "artisanW": 453, "artisanH": 900, "faceAlt": "Portrait of the blacksmith, a sample avatar", "faceW": 112, "faceH": 130}, {"id": "weaver", "label": "Sample work", "craftLine": "Thread by thread on a wooden loom, in colors drawn from the garden and the hedgerow.", "note": "Sample pictures and sample avatars stand in until real villagers add their own. Nothing is for sale in version one.", "what": "weaver, here beside the shopkeeper today", "lineLabel": null, "cardTop": "SAMPLE WORK", "cardBottom": "not a real villager's work", "artisanSrc": "assets/weaver-artisan.webp", "faceSrc": "assets/weaver-face.webp", "items": [{"title": "Handwoven wool runner", "src": "assets/weaver-wool-runner.webp", "alt": "Folded handwoven wool runner in rust, cream, and brown stripes with a wooden shuttle, sample work from the weaver's stall", "w": 480, "h": 640}, {"title": "Plant-dyed linen shawl", "src": "assets/weaver-linen-shawl.webp", "alt": "Sample photograph of a plant-dyed linen shawl on the weaver's board", "w": 480, "h": 640}, {"title": "Loom-woven tapestry", "src": "assets/weaver-tapestry.webp", "alt": "Sample photograph of a loom-woven tapestry on the weaver's board", "w": 480, "h": 640}], "artisanAlt": "Sample weaver standing at the loom stall", "artisanW": 328, "artisanH": 900, "faceAlt": "Portrait of the weaver, a sample avatar", "faceW": 112, "faceH": 130}, {"id": "storyloom", "label": "Story Loom", "craftLine": "Custom family storybooks, including The Adventures of Ollie and Andy, The Year You Arrived, and Grandmother's Table.", "note": "These pictures are samples of the kind of book Story Loom Legacy makes for a family. Nothing is for sale in version one.", "what": "Jeff, here beside the shopkeeper today", "lineLabel": "Cottage 4 · Story Loom", "cardTop": "STORY LOOM", "cardBottom": "sample pages, not a real book", "artisanSrc": "assets/jeff-figure.webp", "faceSrc": "assets/jeff-portrait.webp", "items": [{"title": "The Adventures of Ollie and Andy", "src": "assets/story-ollie-and-andy.webp", "alt": "Illustrated storybook of a child through the seasons, a sample of The Adventures of Ollie and Andy", "w": 720, "h": 960}, {"title": "The Year You Arrived", "src": "assets/story-year-you-arrived.webp", "alt": "Open heirloom storybook with a watercolor of a sleeping newborn, a sample page from The Year You Arrived", "w": 720, "h": 960}, {"title": "Grandmother's Table", "src": "assets/story-grandmothers-table.webp", "alt": "Open storybook with a watercolor of a wooden table, blue bowl, and loaf, a sample page from Grandmother's Table", "w": 720, "h": 960}], "artisanAlt": "Jeff, Founding Villager #1 at Story Loom, holding an open storybook", "artisanW": 534, "artisanH": 1269, "faceAlt": "Portrait of Jeff, founding villager of Story Loom", "faceW": 280, "faceH": 235}]}</script>
-<img id="merchantSrc" hidden alt="Shopkeeper standing at a cottage stall on the Bramblewycke lane" width="336" height="845">
-<audio id="greetAudio" preload="none" playsinline></audio>
 <main id="directory" class="sheet">
   <header class="vh">
     <div class="wrap vh-row">
@@ -214,16 +219,26 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
   <div class="wrap">
     <section class="atlas" aria-label="Welcome">
       <div class="atlas-copy">
-        <p class="kicker">A virtual artisan village</p>
+        <p class="kicker">Biophilic artisan village</p>
         <h1>Welcome to Bramblewycke</h1>
-        <p>Real, vetted human artisans keep these cottages. Walk the lane at dusk, then sit with the person who made the work.</p>
+        <p>Solarpunk and permaculture, refined. Clean, green, and full of light. Real artisans keep the ateliers beside the water.</p>
         <div class="atlas-actions">
-          <a class="btn solid" href="#square">Step into Village Square -&gt;</a>
-          <a class="btn ghost" href="#storybooks">Browse Craft Directory</a>
+          <a class="btn solid" href="#square">Enter the Village Square</a>
+          <a class="btn ghost" href="#claim-cottage">Join the Founding 100</a>
+        </div>
+        <div class="tod" role="group" aria-label="Time of day">
+          <span class="tod-label">Auto (Local Time)</span>
+          <button type="button" data-tod="auto">Auto</button>
+          <button type="button" data-tod="morning">Morning</button>
+          <button type="button" data-tod="midday">Midday</button>
+          <button type="button" data-tod="twilight">Twilight</button>
+          <button type="button" data-tod="night">Night</button>
         </div>
       </div>
       <div class="atlas-frame">
-        <img src="assets/story-year-you-arrived.webp" width="720" height="960" alt="Open heirloom storybook with a sleeping newborn, the welcome light of Story Loom Legacy" fetchpriority="high">
+        <img class="tod-day" src="assets/bw-village-day.webp" width="1280" height="720" alt="Bramblewycke Village Square in daylight, living roofs and a stone canal between the ateliers" fetchpriority="high">
+        <img class="tod-dusk" src="assets/bw-village-twilight.webp" width="1280" height="720" alt="The same Bramblewycke Village Square at golden hour, lanterns lit along the canal">
+        <div class="grade" aria-hidden="true"></div>
       </div>
     </section>
     <form id="searchForm" class="toolbar" role="search">

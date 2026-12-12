@@ -55,13 +55,14 @@
 
   function $(id) { return document.getElementById(id); }
 
+  var DEST_ORDER = ["square", "potter", "blacksmith", "weaver", "storyloom"];
   function isLane(h) {
     var q = new URLSearchParams(location.search);
-    return h === "square" || h === "village" || h === "lane" || (!h && q.has("at"));
+    return h === "square" || h === "village" || h === "lane" || h === "potter" || h === "blacksmith" || h === "weaver" || h === "storyloom" || h === "story-loom" || (!h && q.has("at"));
   }
   function isJournal(h) { return h === "journal" || h === "build-journal"; }
   function isCottage(h) {
-    return h === "cottage-4" || h === "story-loom" || h === "storyloom" || h === "story-loom-legacy" || h === "claim-cottage" || !!PIECE_HASH[h];
+    return h === "cottage-4" || h === "story-loom-legacy" || h === "claim-cottage" || !!PIECE_HASH[h];
   }
 
   function show(mode) {
@@ -69,9 +70,8 @@
     ["directory", "cottage", "journal", "lane"].forEach(function (name) {
       root.classList.toggle("show-" + name, name === mode);
     });
-    var canvas = $("c");
-    if (canvas) canvas.setAttribute("aria-hidden", mode === "lane" ? "false" : "true");
-    if (mode === "lane" && window.__bw && window.__bw.resume) window.__bw.resume();
+    if (mode === "lane") startAtmo();
+    else stopAtmo();
     if (mode !== "lane") {
       var sheet = mode === "directory" ? $("directory") : mode === "cottage" ? $("cottage") : $("journal");
       if (sheet) sheet.scrollTop = 0;
@@ -85,45 +85,93 @@
     });
   }
 
-  function bootLane() {
-    if (bootPromise) return bootPromise;
-    function fileUrl(part) {
-      return URL.createObjectURL(new Blob([part], { type: "text/javascript" }));
+  function placeFrom(h) {
+    var q = new URLSearchParams(location.search);
+    if (!h && q.has("at")) {
+      var at = (q.get("at") || "").toLowerCase();
+      if (at === "story-loom" || at === "storyloom") return "storyloom";
+      if (DEST_ORDER.indexOf(at) !== -1) return at;
     }
-    bootPromise = Promise.all([
-      fetch("assets/three.core.min.js").then(function (r) { if (!r.ok) throw new Error("lane core"); return r.arrayBuffer(); }),
-      fetch("assets/three.module.js").then(function (r) { if (!r.ok) throw new Error("lane module"); return r.text(); }),
-      fetch("assets/lane.js").then(function (r) { if (!r.ok) throw new Error("lane app"); return r.text(); })
-    ]).then(function (parts) {
-      var core = fileUrl(parts[0]);
-      var mod = fileUrl(parts[1].split("./three.core.min.js").join(core));
-      var app = fileUrl(parts[2].split("__THREE__").join(mod));
-      return import(app);
-    }).catch(function (e) {
-      var hint = $("hint");
-      if (hint) {
-        hint.classList.remove("gone");
-        hint.innerHTML = "This browser could not start the 3D lane.<br><small>" + String(e && e.message || e) + "</small>";
-      }
-    });
-    return bootPromise;
+    if (h === "story-loom") return "storyloom";
+    if (h === "square" || h === "village" || h === "lane" || !h) return "square";
+    if (DEST_ORDER.indexOf(h) !== -1) return h;
+    return "square";
   }
-
-  function afterLane() {
-    bootLane().then(function () {
-      if (window.__bw && window.__bw.resume) window.__bw.resume();
-      var tries = 0;
-      (function step() {
-        if (pendingStop == null) return;
-        if (window.__bw && typeof window.__bw.goTo === "function") {
-          var stop = pendingStop;
-          pendingStop = null;
-          window.__bw.goTo(stop);
-          return;
-        }
-        if (++tries < 80) setTimeout(step, 50);
-      })();
+  function ensureArt(place) {
+    var img = document.querySelector('.stage-img[data-cottage="' + place + '"]');
+    if (img && img.getAttribute("data-src") && !img.getAttribute("src")) img.src = img.getAttribute("data-src");
+  }
+  function setPlace(place) {
+    var world = $("world");
+    if (!world) return;
+    ensureArt(place);
+    world.setAttribute("data-place", place);
+    document.querySelectorAll("[data-dest]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-dest") === place);
     });
+    var loom = $("loomFloat");
+    if (loom) loom.hidden = place !== "storyloom";
+  }
+  var atmoFrame = 0;
+  function stopAtmo() { if (atmoFrame) cancelAnimationFrame(atmoFrame); atmoFrame = 0; }
+  function startAtmo() {
+    stopAtmo();
+    var canvas = $("atmo");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var motes = [];
+    for (var i = 0; i < 42; i++) motes.push({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 1.6, v: 0.00012 + Math.random() * 0.00035, p: Math.random() * 6 });
+    function frame(t) {
+      if (!document.documentElement.classList.contains("show-lane")) { atmoFrame = 0; return; }
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+      var mood = document.documentElement.getAttribute("data-mood") || "midday";
+      var night = mood === "twilight" || mood === "night";
+      motes.forEach(function (m) {
+        m.y -= m.v * (night ? 0.45 : 1);
+        m.x += Math.sin(t / 900 + m.p) * 0.00035;
+        if (m.y < -0.02) m.y = 1.02;
+        ctx.beginPath();
+        ctx.fillStyle = night ? "rgba(255, 214, 140, 0.9)" : "rgba(255, 248, 220, 0.55)";
+        ctx.arc(m.x * w, m.y * h, m.s * (night ? 1.3 : 1), 0, 6.28);
+        ctx.fill();
+      });
+      if (mood === "midday") {
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 1.5;
+        for (var k = 0; k < 5; k++) {
+          var y = h * (0.58 + k * 0.035) + Math.sin(t / 650 + k) * 2.5;
+          ctx.beginPath(); ctx.moveTo(w * 0.38, y); ctx.lineTo(w * 0.6, y); ctx.stroke();
+        }
+      }
+      atmoFrame = requestAnimationFrame(frame);
+    }
+    atmoFrame = requestAnimationFrame(frame);
+  }
+  function localHour() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+  function moodFor(mode) {
+    var h = localHour();
+    if (mode && mode !== "auto") return mode;
+    if (h >= 5.5 && h < 10.5) return "morning";
+    if (h >= 10.5 && h < 17) return "midday";
+    if (h >= 17 && h < 20.5) return "twilight";
+    return "night";
+  }
+  function applyTod(mode) {
+    mode = mode || "auto";
+    var mood = moodFor(mode);
+    var names = { morning: "Morning", midday: "Midday", twilight: "Twilight", night: "Night" };
+    document.documentElement.setAttribute("data-mood", mood);
+    document.documentElement.setAttribute("data-tod", mode);
+    document.querySelectorAll(".tod-label").forEach(function (el) {
+      el.textContent = mode === "auto" ? "Auto (Local Time) · " + names[mood] : names[mood];
+    });
+    document.querySelectorAll("button[data-tod]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-tod") === mode);
+    });
+    try { sessionStorage.setItem("bw-tod", mode); } catch (err) {}
   }
 
   function apply() {
@@ -131,7 +179,7 @@
     var online = $("onlineToggle").getAttribute("aria-pressed") === "true";
     var n = 0;
     var places = {};
-    document.querySelectorAll("[data-cottage]").forEach(function (card) {
+    document.querySelectorAll(".cottage-card[data-cottage]").forEach(function (card) {
       var specOk = spec !== "jewelry" && spec !== "food" && (spec === "all" || card.getAttribute("data-specialty") === spec);
       var foundOk = !founding || card.getAttribute("data-founding") === "1";
       var onOk = !online || card.getAttribute("data-online") === "1";
@@ -255,8 +303,7 @@
     return { text: "I can show you the three sample pieces on the shelf: The Adventures of Ollie and Andy, The Year You Arrived, and Grandmother's Table. Or I can connect you with Jeff directly." };
   }
 
-  function openLane(stop) {
-    pendingStop = stop;
+  function openSquare() {
     if ((location.hash || "").replace(/^#/, "") === "square") route();
     else location.hash = "square";
   }
@@ -266,7 +313,7 @@
     if (isLane(h)) {
       show("lane");
       markNav("square");
-      afterLane();
+      setPlace(placeFrom(h));
       return;
     }
     if (isJournal(h)) {
@@ -294,6 +341,16 @@
   }
 
   document.addEventListener("click", function (e) {
+    var tod = e.target.closest("button[data-tod]");
+    if (tod) { applyTod(tod.getAttribute("data-tod")); return; }
+    var dest = e.target.closest("[data-dest]");
+    if (dest && !e.target.closest("a")) {
+      var place = dest.getAttribute("data-dest");
+      var wanted = place === "square" ? "square" : place;
+      if ((location.hash || "").replace(/^#/, "") === wanted) setPlace(place);
+      else location.hash = wanted;
+      return;
+    }
     var pill = e.target.closest(".pill");
     if (pill && pill.hasAttribute("data-spec")) {
       var next = pill.getAttribute("data-spec");
@@ -308,7 +365,7 @@
       document.querySelectorAll("[data-view]").forEach(function (b) {
         b.classList.toggle("on", b === view);
       });
-      if (mode === "map") openLane(null);
+      if (mode === "map") openSquare();
       else if (mode === "districts") {
         if ((location.hash || "") !== "#storybooks") location.hash = "storybooks";
         else { setSpec("storybooks", false); var s = $("storybooks"); if (s) s.scrollIntoView({ block: "start" }); }
@@ -319,13 +376,15 @@
     var visit = e.target.closest("[data-visit]");
     if (visit) {
       var id = visit.getAttribute("data-visit");
-      if (id === "storyloom") { location.hash = "cottage-4"; return; }
       if (id === "hummel") {
         $("hummelNote").hidden = false;
         $("hummelNote").scrollIntoView({ block: "center" });
         return;
       }
-      if (STOPS[id] != null) openLane(STOPS[id]);
+      if (DEST_ORDER.indexOf(id) !== -1) {
+        location.hash = id === "square" ? "square" : id;
+        return;
+      }
       return;
     }
     var reveal = e.target.closest("[data-reveal]");
@@ -428,6 +487,44 @@
     }
   } catch (err) {}
 
+  var todMode = "auto";
+  try { todMode = sessionStorage.getItem("bw-tod") || "auto"; } catch (err) {}
+  applyTod(todMode);
+  setInterval(function () {
+    var mode = "auto";
+    try { mode = sessionStorage.getItem("bw-tod") || "auto"; } catch (err) {}
+    if (mode === "auto") applyTod("auto");
+  }, 60000);
+  var stage = $("stage");
+  var shift = $("stageShift");
+  if (stage && shift) {
+    stage.addEventListener("pointermove", function (e) {
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      shift.style.transform = "translate3d(" + (x * -18) + "px," + (y * -10) + "px,0) scale(1.045)";
+    });
+    var swipeX = 0, swipeY = 0;
+    stage.addEventListener("pointerdown", function (e) { swipeX = e.clientX; swipeY = e.clientY; });
+    stage.addEventListener("pointerup", function (e) {
+      if (e.target.closest("button, a")) return;
+      var dx = e.clientX - swipeX;
+      if (Math.abs(dx) < 56 || Math.abs(e.clientY - swipeY) > 90) return;
+      var cur = ($("world") && $("world").getAttribute("data-place")) || "square";
+      var i = DEST_ORDER.indexOf(cur);
+      var next = DEST_ORDER[(i + (dx < 0 ? 1 : -1) + DEST_ORDER.length) % DEST_ORDER.length];
+      location.hash = next;
+    });
+  }
+  addEventListener("keydown", function (e) {
+    if (!document.documentElement.classList.contains("show-lane")) return;
+    if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var cur = ($("world") && $("world").getAttribute("data-place")) || "square";
+    var i = DEST_ORDER.indexOf(cur);
+    var next = DEST_ORDER[(i + (e.key === "ArrowRight" ? 1 : -1) + DEST_ORDER.length) % DEST_ORDER.length];
+    location.hash = next;
+  });
   countVillage();
   window.addEventListener("hashchange", route);
   route();
