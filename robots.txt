@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bramblewycke.com/sitemap.xml

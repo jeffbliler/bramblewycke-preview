@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <title>Vintage porcelain keepsake on a wooden shelf beside a lantern</title>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7d3b4"/>
+      <stop offset="1" stop-color="#c9aa7e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#ffe1a3" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffe1a3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#wall)"/>
+  <rect x="0" y="300" width="640" height="180" fill="#6b4a2e"/>
+  <rect x="0" y="300" width="640" height="16" fill="#3d2a19"/>
+  <ellipse cx="150" cy="250" rx="90" ry="70" fill="url(#glow)"/>
+  <path d="M118 250c0-36 22-58 32-58s32 22 32 58c0 8-4 14-10 16h-44c-6-2-10-8-10-16z" fill="#f4e7c4" stroke="#c99a4a" stroke-width="3"/>
+  <rect x="136" y="266" width="28" height="18" rx="3" fill="#5a3a22"/>
+  <rect x="146" y="248" width="8" height="16" rx="2" fill="#f1cf83"/>
+  <circle cx="430" cy="214" r="28" fill="#f7f1e6" stroke="#e4d3c4" stroke-width="2"/>
+  <path d="M404 214c8-22 44-22 52 0" fill="none" stroke="#d7b8c4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M408 250c8 46 20 78 22 78s14-32 22-78c-12 10-32 10-44 0z" fill="#f3e4ea" stroke="#e7c9d4"/>
+  <path d="M418 248h24l-4 28h-16z" fill="#7a2632"/>
+  <circle cx="422" cy="212" r="2" fill="#3d2a19"/>
+  <circle cx="438" cy="212" r="2" fill="#3d2a19"/>
+  <path d="M422 222c4 4 10 4 14 0" fill="none" stroke="#c4897a" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="392" y="328" width="76" height="10" rx="3" fill="#8a6844"/>
+</svg>
