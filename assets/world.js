@@ -71,6 +71,7 @@
     });
     var canvas = $("c");
     if (canvas) canvas.setAttribute("aria-hidden", mode === "lane" ? "false" : "true");
+    if (mode === "lane" && window.__bw && window.__bw.resume) window.__bw.resume();
     if (mode !== "lane") {
       var sheet = mode === "directory" ? $("directory") : mode === "cottage" ? $("cottage") : $("journal");
       if (sheet) sheet.scrollTop = 0;
@@ -110,6 +111,7 @@
 
   function afterLane() {
     bootLane().then(function () {
+      if (window.__bw && window.__bw.resume) window.__bw.resume();
       var tries = 0;
       (function step() {
         if (pendingStop == null) return;

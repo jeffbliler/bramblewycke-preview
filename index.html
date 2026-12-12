@@ -212,9 +212,19 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
     </div>
   </header>
   <div class="wrap">
-    <section class="hero">
-      <h1>Explore the Village</h1>
-      <p class="lede">Every neighborhood is also a craft specialty. Browse by the work you love, see who is in their cottage right now, and step inside to meet the maker or their shopkeeper.</p>
+    <section class="atlas" aria-label="Welcome">
+      <div class="atlas-copy">
+        <p class="kicker">A virtual artisan village</p>
+        <h1>Welcome to Bramblewycke</h1>
+        <p>Real, vetted human artisans keep these cottages. Walk the lane at dusk, then sit with the person who made the work.</p>
+        <div class="atlas-actions">
+          <a class="btn solid" href="#square">Step into Village Square -&gt;</a>
+          <a class="btn ghost" href="#storybooks">Browse Craft Directory</a>
+        </div>
+      </div>
+      <div class="atlas-frame">
+        <img src="assets/story-year-you-arrived.webp" width="720" height="960" alt="Open heirloom storybook with a sleeping newborn, the welcome light of Story Loom Legacy" fetchpriority="high">
+      </div>
     </section>
     <form id="searchForm" class="toolbar" role="search">
       <label class="search">
@@ -265,7 +275,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
       <div class="split" data-grid>
         <article class="cottage-card" data-cottage data-specialty="storybooks" data-founding="1" data-online="1" data-artisan="0" data-keeper="1" data-name="Story Loom Legacy" data-order="1" data-search="story loom legacy storybooks jeff ollie andy grandmother founding villager cottage 4">
           <div class="shot book">
-            <img src="assets/story-year-you-arrived.webp" width="720" height="960" alt="Open heirloom storybook with a watercolor of a sleeping newborn, sample art for The Year You Arrived at Story Loom Legacy" fetchpriority="high">
+            <img src="assets/story-year-you-arrived.webp" width="720" height="960" alt="Open heirloom storybook with a watercolor of a sleeping newborn, sample art for The Year You Arrived at Story Loom Legacy" loading="lazy">
             <span class="flag">Cottage #4</span>
             <span class="flag right">Founding Villager #1</span>
           </div>
@@ -288,7 +298,8 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
           <p class="kicker">Founding villagers · Story Quarter</p>
           <h3>Claim a Founding Cottage</h3>
           <p>Are you a storyteller, illustrator, or family historian? The next cottage in the Story Quarter can be yours, set up for you through a white-glove interview.</p>
-          <div class="perks"><span>Free Year 1</span><span>Permanent Founding Village Badge</span><span>Your own AI shopkeeper</span></div>
+          <div class="perks"><span>Free Lifetime Membership</span><span>Founding 100</span><span>Your own AI shopkeeper</span></div>
+          <p class="fine">For the Founding 100 anchor artisans, a cottage kept for life.</p>
           <a class="btn solid" href="#claim-cottage">Ask About a Founding Cottage -&gt;</a>
         </aside>
       </div>
@@ -399,7 +410,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
           <p class="kicker">Founding villagers · Collectors' Lane</p>
           <h3>Join Collectors' Lane</h3>
           <p>Collectors, traders, and keepers of vintage treasures are welcome. Bring your shelves, your stories, and your swaps to a cottage of your own.</p>
-          <div class="perks"><span>Free Year 1</span><span>Permanent Founding Village badge</span><span>Warm handoff for every trade</span></div>
+          <div class="perks"><span>Free Lifetime Membership</span><span>Founding 100</span><span>Warm handoff for every trade</span></div>
           <button type="button" class="btn solid" data-reveal="hummelNote">Join Collectors' Lane -&gt;</button>
         </aside>
       </div>

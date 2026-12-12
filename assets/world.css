@@ -128,15 +128,45 @@ html.show-journal body { touch-action: auto; }
 .live-pill i, .presence:not(.closed) i { animation: lantern 2.2s ease-in-out infinite; }
 @keyframes lantern { 50% { opacity: 0.45; } }
 
-.hero { padding: 22px 0 8px; }
-.hero h1 {
-  font-size: clamp(32px, 5vw, 46px);
-  line-height: 1.05;
-  letter-spacing: 0.04em;
-  margin: 0 0 8px;
-  color: var(--timber);
+.atlas {
+  margin: 16px 0 6px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  align-items: center;
+  padding: 28px 26px;
+  border-radius: 24px;
+  border: 1px solid rgba(241, 207, 131, 0.55);
+  color: #f6ead3;
+  background:
+    radial-gradient(380px 200px at 78% 18%, rgba(255, 186, 92, 0.32), transparent 62%),
+    radial-gradient(280px 180px at 8% 90%, rgba(110, 32, 48, 0.45), transparent 70%),
+    linear-gradient(148deg, #24140f 0%, #4c1c24 46%, #140e0c 100%);
+  box-shadow: 0 24px 50px rgba(36, 16, 10, 0.28);
 }
-.hero .lede { margin: 0; max-width: 68ch; font-size: 17px; }
+.atlas .kicker { color: #e7c98a; }
+.atlas h1 {
+  margin: 0 0 10px;
+  color: #f6de9a;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+.atlas p { margin: 0; font-size: 17.5px; line-height: 1.45; max-width: 42ch; }
+.atlas-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.atlas .btn.solid { background: #f1cf83; color: #2a160f; border-color: #f1cf83; min-height: 48px; padding: 10px 16px; }
+.atlas .btn.ghost { background: transparent; color: #f6ead3; border-color: rgba(241, 207, 131, 0.7); min-height: 48px; }
+.atlas-frame { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; border: 1px solid rgba(241, 207, 131, 0.45); box-shadow: 0 0 40px rgba(255, 176, 70, 0.18); }
+.atlas-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+.cottage-card, .claim, .shelf, .dialogue { transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
+.cottage-card:hover, .shelf:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(90, 48, 16, 0.16), 0 0 0 1px rgba(201, 154, 74, 0.65); }
+.sheet {
+  background-image:
+    radial-gradient(1100px 480px at 8% -8%, rgba(255, 246, 224, 0.75), transparent 55%),
+    radial-gradient(800px 420px at 110% 0%, rgba(176, 112, 62, 0.16), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(90, 60, 30, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--parchment), var(--parchment));
+}
 
 .toolbar {
   display: flex;
@@ -570,6 +600,7 @@ html:not(.show-lane) #c { visibility: hidden; }
   .dialogue { position: sticky; top: 86px; }
 }
 @media (max-width: 800px) {
+  .atlas { grid-template-columns: 1fr; padding: 18px 16px; }
   .vh nav, .lane-nav { flex-basis: 100%; flex-wrap: wrap; overflow: visible; }
   .split, .trio, .cottage-main, .shelf { grid-template-columns: 1fr; }
   .shelf-shot { max-height: 280px; aspect-ratio: 16 / 10; }
@@ -579,5 +610,31 @@ html:not(.show-lane) #c { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-pill i, .presence:not(.closed) i { animation: none; }
+  .live-pill i, .presence:not(.closed) i, .cottage-card, .shelf { animation: none; transition: none; }
+}
+html.show-lane .top,
+html.show-lane #jump button,
+html.show-lane .pad button,
+html.show-lane .act button,
+html.show-lane #begin,
+html.show-lane #dist,
+html.show-lane .open {
+  background: rgba(14, 9, 8, 0.42);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(241, 207, 131, 0.38);
+  color: #f6e7c4;
+  box-shadow: none;
+}
+html.show-lane .top { border-width: 0 0 1px; border-radius: 0; }
+html.show-lane #jump button.on,
+html.show-lane .pad button.down { background: rgba(241, 207, 131, 0.9); color: #2a160f; }
+html.show-lane #dlg {
+  background: rgba(247, 236, 214, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(201, 154, 74, 0.75);
+}
+.vh nav a, .lane-nav a, .pill, .atlas .btn, .seg button {
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
 }
