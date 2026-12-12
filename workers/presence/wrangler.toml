@@ -1,0 +1,18 @@
+name = "bramblewycke-presence"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Comma-separated extra page origins, for example a Pages preview.
+# localhost, 127.0.0.1, bramblewycke.com, and www.bramblewycke.com are always allowed.
+[vars]
+ALLOWED_ORIGINS = ""
+
+[durable_objects]
+bindings = [
+  { name = "VILLAGE_GATE", class_name = "VillageGate" },
+  { name = "VILLAGE_SHARD", class_name = "VillageShard" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VillageGate", "VillageShard"]

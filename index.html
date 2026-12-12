@@ -143,7 +143,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
 <link rel="stylesheet" href="assets/world.css">
 </head>
 <body>
-<section id="world" class="world" data-place="square" aria-label="Village Square">
+<section id="world" class="world" data-place="square" data-presence-url="" aria-label="Village Square">
   <div class="stage" id="stage">
     <div class="stage-shift" id="stageShift">
       <img class="stage-img day" src="assets/bw-village-day.webp" width="1280" height="720" alt="Bramblewycke Village Square in daylight, living roofs and a stone canal between the ateliers">
@@ -155,6 +155,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
     </div>
     <canvas id="atmo" aria-hidden="true"></canvas>
     <div class="grade" aria-hidden="true"></div>
+    <div class="presence-lanterns" id="presenceLanterns" aria-hidden="true"></div>
     <div class="pins" id="pins">
       <button type="button" class="pin" style="left:18%;top:44%" data-dest="potter">Cottage 1 · The Potter</button>
       <button type="button" class="pin" style="left:34%;top:36%" data-dest="weaver">Cottage 3 · The Weaver</button>
@@ -216,6 +217,25 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
     <a class="btn solid" href="https://storyloomlegacy.com" target="_blank" rel="noopener noreferrer">Visit Story Loom Legacy →</a>
     <a class="btn ghost" href="#cottage-4">Open the shelf →</a>
   </aside>
+  <div class="presence-hud" id="presenceHud" data-state="local">
+    <div class="presence-row">
+      <button type="button" class="presence-pill" id="presenceQuiet" aria-pressed="false" aria-label="Just you, for now">
+        <span class="presence-glow" aria-hidden="true"></span>
+        <span id="presenceLabel">Just you, for now</span>
+        <small class="presence-preview" id="presencePreview" hidden>Preview</small>
+      </button>
+      <button type="button" class="presence-hello" id="presenceHello" hidden aria-expanded="false" aria-controls="presenceMenu">Say Hello</button>
+    </div>
+    <div class="presence-menu" id="presenceMenu" hidden>
+      <label class="presence-name" for="presenceName">Your name
+        <input id="presenceName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" enterkeyhint="done" value="Traveler" aria-label="Your name">
+      </label>
+      <button type="button" data-emote="wave">Wave</button>
+      <button type="button" data-emote="admire">Admire Craft</button>
+      <button type="button" data-emote="lantern">Ring Lantern</button>
+    </div>
+    <div class="presence-toasts" id="presenceToasts" aria-live="polite"></div>
+  </div>
   <nav class="dock" aria-label="Walk the cottages">
     <button type="button" data-dest="square" class="on">Village Square</button>
     <button type="button" data-dest="potter">Cottage 1 · The Potter</button>
@@ -698,6 +718,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
 </section>
 
 <script src="assets/world.js"></script>
+<script src="assets/presence.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a369a8bd2a8a4c7abe703e462879f844"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
