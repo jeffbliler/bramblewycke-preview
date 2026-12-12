@@ -165,6 +165,7 @@
     var names = { morning: "Morning", midday: "Midday", twilight: "Twilight", night: "Night" };
     document.documentElement.setAttribute("data-mood", mood);
     document.documentElement.setAttribute("data-tod", mode);
+    paintGreeting();
     document.querySelectorAll(".tod-label").forEach(function (el) {
       el.textContent = mode === "auto" ? "Auto (Local Time) · " + names[mood] : names[mood];
     });
@@ -340,11 +341,103 @@
     }
   }
 
+  var WELCOME = {
+    morning: "Good morning, and welcome to Bramblewycke. The workshops are opening beside the stream. What can I help you find?",
+    midday: "Welcome to Bramblewycke. Every cottage you see is kept by a real, vetted human maker. Where would you like to wander first?",
+    twilight: "Good evening, the lanterns are lit across the square. Take your time strolling the cottages, or ask me anything about the village.",
+    night: "Quiet evening in the village, though our cottage shopkeepers are still happy to show you around. What brings you by?"
+  };
+  function paintGreeting() {
+    var mood = document.documentElement.getAttribute("data-mood") || "midday";
+    var greet = $("welcomerGreet");
+    if (greet) greet.textContent = WELCOME[mood] || WELCOME.midday;
+    var when = $("welcomerWhen");
+    var names = { morning: "Morning in the square", midday: "Midday in the square", twilight: "Twilight in the square", night: "Night in the square" };
+    if (when) when.textContent = names[mood] || names.midday;
+  }
+  function openWelcomer() {
+    var card = $("welcomer");
+    if (!card) return;
+    paintGreeting();
+    card.hidden = false;
+    $("welcomerOpen").setAttribute("aria-expanded", "true");
+  }
+  function closeWelcomer() {
+    var card = $("welcomer");
+    if (!card) return;
+    card.hidden = true;
+    if ($("welcomerOpen")) $("welcomerOpen").setAttribute("aria-expanded", "false");
+  }
+  function addWelcome(role, text, extra) {
+    var log = $("welcomerLog");
+    if (!log) return;
+    var wrap = document.createElement("div");
+    wrap.className = "wmsg " + role;
+    var p = document.createElement("p");
+    p.textContent = text;
+    wrap.appendChild(p);
+    if (extra) wrap.appendChild(extra);
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+  function jumpButton(place, label) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn solid";
+    b.setAttribute("data-dest", place);
+    b.textContent = label;
+    return b;
+  }
+  function welcomeAnswer(kind) {
+    if (kind === "about") return { text: "Bramblewycke is a virtual village of real, vetted human artisans. You step into their workshops, meet the makers, and buy directly from them. There is no marketplace commission." };
+    if (kind === "vetted") return { text: "Every maker is verified for real human craft. Before a cottage is granted, they submit a physical sample piece so we can check the quality and the authenticity of the work." };
+    if (kind === "founding") {
+      var link = document.createElement("a");
+      link.className = "btn solid";
+      link.href = "#claim-cottage";
+      link.textContent = "See the Founding 100";
+      return { text: "The Founding 100 receive a free lifetime membership at our established semi-premium cottage tier, with zero commissions.", extra: link };
+    }
+    if (kind === "live") return { text: "Cottage 4 is Story Loom Legacy, kept by Jeff, Founding Villager #1. The shopkeeper is on duty, and the shelf holds three sample pieces.", extra: jumpButton("storyloom", "Walk to Story Loom Legacy →") };
+    return { text: "I can point you toward a cottage, or tell you how a maker joins the village." };
+  }
+  function replyFree(text) {
+    var t = text.toLowerCase();
+    if (/story loom|storybook|story book|jeff|ollie|grandmother|legacy book/.test(t)) return welcomeAnswer("live");
+    if (/potter|pottery|ceramic|clay|jug/.test(t)) return { text: "The Potter keeps Cottage 1, with wheel-thrown work made slowly by hand.", extra: jumpButton("potter", "Walk to the Potter →") };
+    if (/blacksmith|forge|anvil|iron|hearth/.test(t)) return { text: "The Blacksmith keeps Cottage 2. The forge is for pieces meant to hang by a hearth for a lifetime.", extra: jumpButton("blacksmith", "Walk to the Blacksmith →") };
+    if (/weav|textile|fiber|cloth|shawl|loom walk/.test(t)) return { text: "The Weaver keeps Cottage 3. Thread by thread, in colors drawn from the garden.", extra: jumpButton("weaver", "Walk to the Weaver →") };
+    if (/founding|lifetime membership|join the|semi-premium/.test(t)) return welcomeAnswer("founding");
+    if (/commission|marketplace fee|zero commission|no commission/.test(t)) return { text: "You buy from the maker directly. Bramblewycke does not take a marketplace commission." };
+    if (/ship|deliver|international|worldwide|overseas|abroad/.test(t)) return { text: "There is no checkout in the square. You buy from the maker, and that maker sends the piece. Makers may live in many places. The village is where you meet them." };
+    if (/shopkeeper|\bai\b|keeper on duty/.test(t)) return { text: "A shopkeeper can mind the cottage door when the maker is at the bench, so you can still look and ask. The person you buy from is the human artisan." };
+    if (/what is bramblewycke|what is this|about the village|vetted|vetting|sample piece/.test(t)) return /vet|sample/.test(t) ? welcomeAnswer("vetted") : welcomeAnswer("about");
+    return { text: "I can walk you to the Potter, the Blacksmith, the Weaver, or Story Loom Legacy. Ask me which craft you are after, or how a maker joins the Founding 100." };
+  }
+  function askWelcome(label, kind) {
+    addWelcome("you", label);
+    var answer = kind ? welcomeAnswer(kind) : replyFree(label);
+    addWelcome("them", answer.text, answer.extra || null);
+  }
+  if ($("welcomerOpen")) $("welcomerOpen").addEventListener("click", function () { openWelcomer(); });
+  if ($("welcomerClose")) $("welcomerClose").addEventListener("click", function () { closeWelcomer(); });
+  document.querySelectorAll("[data-welcome]").forEach(function (btn) {
+    btn.addEventListener("click", function () { askWelcome(btn.textContent.trim(), btn.getAttribute("data-welcome")); });
+  });
+  if ($("welcomerForm")) $("welcomerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("welcomerInput").value.trim();
+    if (!text) return;
+    $("welcomerInput").value = "";
+    askWelcome(text, null);
+  });
+
   document.addEventListener("click", function (e) {
     var tod = e.target.closest("button[data-tod]");
     if (tod) { applyTod(tod.getAttribute("data-tod")); return; }
     var dest = e.target.closest("[data-dest]");
     if (dest && !e.target.closest("a")) {
+      if (dest.closest("#welcomer")) closeWelcomer();
       var place = dest.getAttribute("data-dest");
       var wanted = place === "square" ? "square" : place;
       if ((location.hash || "").replace(/^#/, "") === wanted) setPlace(place);
@@ -517,6 +610,7 @@
     });
   }
   addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("welcomer") && !$("welcomer").hidden) { closeWelcomer(); return; }
     if (!document.documentElement.classList.contains("show-lane")) return;
     if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

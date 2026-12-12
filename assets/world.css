@@ -741,6 +741,97 @@ html.show-lane #world {
   cursor: pointer;
 }
 .dock button.on { background: #f3e2b0; color: #1c3a2c; border-color: #f3e2b0; }
+.welcomer-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 92px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 226, 176, 0.55);
+  background: rgba(18, 28, 22, 0.5);
+  color: #f7f4ee;
+  backdrop-filter: blur(18px) saturate(140%);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+}
+.welcomer-lantern {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f3e2b0;
+  box-shadow: 0 0 10px #f3e2b0;
+  animation: welcomerPulse 2.4s ease-in-out infinite;
+}
+@keyframes welcomerPulse { 50% { opacity: 0.45; transform: scale(0.85); } }
+.welcomer-card {
+  position: absolute;
+  left: 16px;
+  bottom: 148px;
+  z-index: 5;
+  width: min(380px, calc(100% - 32px));
+  max-height: min(58vh, 460px);
+  overflow: auto;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(247, 243, 234, 0.9);
+  color: #1c3a2c;
+  border: 1px solid rgba(201, 168, 90, 0.7);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 16px 40px rgba(20, 16, 10, 0.22);
+}
+.welcomer-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.welcomer-card header b { display: block; font-size: 18px; }
+.welcomer-card header small { color: #6d5340; }
+#welcomerClose { border: 0; background: transparent; font-size: 22px; min-width: 44px; min-height: 44px; cursor: pointer; color: #6d5340; }
+#welcomerGreet { margin: 8px 0; font-size: 16.5px; line-height: 1.45; }
+.wmsg { margin: 0 0 8px; }
+.wmsg p { margin: 0; font-size: 16px; line-height: 1.4; }
+.wmsg.you { text-align: right; }
+.wmsg.you p { display: inline-block; background: #2f6b4f; color: #f7f4ee; border-radius: 14px 14px 4px 14px; padding: 8px 10px; }
+.wmsg.them p { display: inline-block; background: #fffaf0; border: 1px solid #e4d3b4; border-radius: 14px 14px 14px 4px; padding: 8px 10px; }
+.wmsg .btn { margin-top: 8px; }
+.welcomer-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.welcomer-chips button {
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid #c9ad80;
+  background: #fffaf0;
+  color: #1c3a2c;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#welcomerForm { display: flex; gap: 6px; }
+#welcomerInput {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #c9ad80;
+  background: #fffaf0;
+  color: #1c3a2c;
+  padding: 8px 10px;
+}
+#welcomerForm button {
+  font: inherit;
+  font-weight: bold;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: #2f6b4f;
+  color: #f7f4ee;
+  padding: 0 12px;
+  cursor: pointer;
+}
 .loom-float {
   position: absolute;
   right: 16px;
@@ -759,6 +850,12 @@ html.show-lane #world {
 .loom-float .btn { width: 100%; margin-top: 8px; }
 .loom-float .star { color: #8a6230; font-weight: bold; }
 @media (max-width: 800px) {
-  .loom-float { top: auto; bottom: 84px; right: 12px; left: 12px; width: auto; }
+  .loom-float { top: auto; bottom: 148px; right: 12px; left: 12px; width: auto; max-height: 34vh; overflow: auto; }
+  .welcomer-badge { left: 12px; right: auto; max-width: calc(100% - 24px); bottom: 86px; }
+  .welcomer-card { left: 12px; right: 12px; width: auto; bottom: 140px; max-height: 46vh; }
+  .world[data-place="storyloom"] .welcomer-card { bottom: auto; top: 118px; }
   .pin { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcomer-lantern { animation: none; }
 }

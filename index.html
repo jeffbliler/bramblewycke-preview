@@ -182,6 +182,31 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
       <button type="button" data-tod="night">Night</button>
     </div>
   </header>
+  <button type="button" class="welcomer-badge" id="welcomerOpen" aria-expanded="false" aria-controls="welcomer">
+    <span class="welcomer-lantern" aria-hidden="true"></span>
+    Ask the Village Welcomer
+  </button>
+  <aside class="welcomer-card" id="welcomer" hidden role="dialog" aria-label="Village Welcomer">
+    <header>
+      <div>
+        <b>Village Welcomer</b>
+        <small id="welcomerWhen">In the square</small>
+      </div>
+      <button type="button" id="welcomerClose" aria-label="Close">×</button>
+    </header>
+    <p id="welcomerGreet"></p>
+    <div id="welcomerLog" aria-live="polite"></div>
+    <div class="welcomer-chips">
+      <button type="button" data-welcome="about">What is Bramblewycke?</button>
+      <button type="button" data-welcome="vetted">How are makers vetted?</button>
+      <button type="button" data-welcome="founding">How do I join the Founding 100?</button>
+      <button type="button" data-welcome="live">Show me a live cottage</button>
+    </div>
+    <form id="welcomerForm">
+      <input id="welcomerInput" type="text" maxlength="200" autocomplete="off" placeholder="Ask a short question..." aria-label="Ask the Village Welcomer">
+      <button type="submit">Send</button>
+    </form>
+  </aside>
   <aside class="loom-float" id="loomFloat" hidden>
     <p class="star">★ Founding Villager #1</p>
     <h2>Story Loom Legacy</h2>
