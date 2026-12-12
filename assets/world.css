@@ -774,9 +774,11 @@ html.show-lane #world {
   left: 16px;
   bottom: 148px;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
   width: min(380px, calc(100% - 32px));
-  max-height: min(58vh, 460px);
-  overflow: auto;
+  max-height: min(560px, calc(100vh - 180px));
+  overflow: hidden;
   padding: 14px;
   border-radius: 18px;
   background: rgba(247, 243, 234, 0.9);
@@ -785,7 +787,9 @@ html.show-lane #world {
   backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 16px 40px rgba(20, 16, 10, 0.22);
 }
-.welcomer-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.welcomer-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
+.welcomer-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; padding-bottom: 12px; }
+#welcomerForm { flex-shrink: 0; }
 .welcomer-card header b { display: block; font-size: 18px; }
 .welcomer-card header small { color: #6d5340; }
 #welcomerClose { border: 0; background: transparent; font-size: 22px; min-width: 44px; min-height: 44px; cursor: pointer; color: #6d5340; }
@@ -852,7 +856,7 @@ html.show-lane #world {
 @media (max-width: 800px) {
   .loom-float { top: auto; bottom: 148px; right: 12px; left: 12px; width: auto; max-height: 34vh; overflow: auto; }
   .welcomer-badge { left: 12px; right: auto; max-width: calc(100% - 24px); bottom: 86px; }
-  .welcomer-card { left: 12px; right: 12px; width: auto; bottom: 140px; max-height: 46vh; }
+  .welcomer-card { left: 12px; right: 12px; width: auto; bottom: 140px; }
   .world[data-place="storyloom"] .welcomer-card { bottom: auto; top: 118px; }
   .pin { font-size: 13px; }
 }
