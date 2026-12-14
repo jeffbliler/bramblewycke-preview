@@ -56,6 +56,9 @@
   function $(id) { return document.getElementById(id); }
 
   var DEST_ORDER = ["square", "potter", "blacksmith", "weaver", "storyloom"];
+  var WALK_ANCHOR = { square: 50, potter: 30, blacksmith: 72, weaver: 38, storyloom: 64 };
+  var walkX = 50;
+  var keepWalkX = false;
   function isLane(h) {
     var q = new URLSearchParams(location.search);
     return h === "square" || h === "village" || h === "lane" || h === "potter" || h === "blacksmith" || h === "weaver" || h === "storyloom" || h === "story-loom" || (!h && q.has("at"));
@@ -101,6 +104,51 @@
     var img = document.querySelector('.stage-img[data-cottage="' + place + '"]');
     if (img && img.getAttribute("data-src") && !img.getAttribute("src")) img.src = img.getAttribute("data-src");
   }
+  function placeY(place) {
+    if (place === "blacksmith") return 68;
+    if (place === "potter" || place === "weaver") return 70;
+    if (place === "storyloom") return 72;
+    return 74;
+  }
+  function publishWalk(place) {
+    var world = $("world");
+    if (!world) return;
+    var p = place || world.getAttribute("data-place") || "square";
+    world.setAttribute("data-walk-x", String(walkX));
+    world.setAttribute("data-walk-y", String(placeY(p)));
+  }
+  function stepWalk(dir) {
+    if (!document.documentElement.classList.contains("show-lane")) return;
+    var world = $("world");
+    var cur = (world && world.getAttribute("data-place")) || "square";
+    var i = DEST_ORDER.indexOf(cur);
+    if (i < 0) i = 0;
+    if ((dir < 0 && walkX <= 18) || (dir > 0 && walkX >= 82)) {
+      var next = DEST_ORDER[(i + (dir < 0 ? -1 : 1) + DEST_ORDER.length) % DEST_ORDER.length];
+      walkX = dir < 0 ? 78 : 22;
+      keepWalkX = true;
+      if ((location.hash || "").replace(/^#/, "").toLowerCase() === next) {
+        keepWalkX = false;
+        publishWalk(cur);
+      } else location.hash = next;
+      return;
+    }
+    walkX += dir < 0 ? -8 : 8;
+    if (walkX < 14) walkX = 14;
+    if (walkX > 86) walkX = 86;
+    publishWalk(cur);
+  }
+  function walkToClientX(clientX) {
+    var stage = $("stage");
+    if (!stage) return;
+    var rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
+    var x = Math.round((clientX - rect.left) / rect.width * 100);
+    if (x < 14) x = 14;
+    if (x > 86) x = 86;
+    walkX = x;
+    publishWalk();
+  }
   function setPlace(place) {
     var world = $("world");
     if (!world) return;
@@ -111,6 +159,9 @@
     });
     var loom = $("loomFloat");
     if (loom) loom.hidden = place !== "storyloom";
+    if (!keepWalkX) walkX = WALK_ANCHOR[place] || 50;
+    keepWalkX = false;
+    publishWalk(place);
   }
   var atmoFrame = 0;
   function stopAtmo() { if (atmoFrame) cancelAnimationFrame(atmoFrame); atmoFrame = 0; }
@@ -597,16 +648,34 @@
       var y = (e.clientY - r.top) / r.height - 0.5;
       shift.style.transform = "translate3d(" + (x * -18) + "px," + (y * -10) + "px,0) scale(1.045)";
     });
-    var swipeX = 0, swipeY = 0;
-    stage.addEventListener("pointerdown", function (e) { swipeX = e.clientX; swipeY = e.clientY; });
+    var swipeX = 0, swipeY = 0, swipeT = 0, swipeBlocked = false;
+    stage.addEventListener("pointerdown", function (e) {
+      swipeBlocked = !!(e.target.closest && e.target.closest("button, a, input, textarea"));
+      swipeX = e.clientX;
+      swipeY = e.clientY;
+      swipeT = Date.now();
+    });
     stage.addEventListener("pointerup", function (e) {
-      if (e.target.closest("button, a")) return;
+      if (swipeBlocked || (e.target.closest && e.target.closest("button, a, input, textarea"))) return;
       var dx = e.clientX - swipeX;
-      if (Math.abs(dx) < 56 || Math.abs(e.clientY - swipeY) > 90) return;
-      var cur = ($("world") && $("world").getAttribute("data-place")) || "square";
-      var i = DEST_ORDER.indexOf(cur);
-      var next = DEST_ORDER[(i + (dx < 0 ? 1 : -1) + DEST_ORDER.length) % DEST_ORDER.length];
-      location.hash = next;
+      var dy = e.clientY - swipeY;
+      var dt = Date.now() - swipeT;
+      if (Math.abs(dx) > 72 && Math.abs(dy) < 90 && dt < 420) {
+        var cur = ($("world") && $("world").getAttribute("data-place")) || "square";
+        var i = DEST_ORDER.indexOf(cur);
+        if (i < 0) i = 0;
+        var dir = dx < 0 ? 1 : -1;
+        var next = DEST_ORDER[(i + dir + DEST_ORDER.length) % DEST_ORDER.length];
+        walkX = dir < 0 ? 78 : 22;
+        keepWalkX = true;
+        if ((location.hash || "").replace(/^#/, "").toLowerCase() === next) {
+          keepWalkX = false;
+          publishWalk(cur);
+        } else location.hash = next;
+        return;
+      }
+      if (Math.abs(dx) < 28 && Math.abs(dy) < 28) walkToClientX(e.clientX);
+      else if (Math.abs(dx) >= Math.abs(dy)) walkToClientX(e.clientX);
     });
   }
   addEventListener("keydown", function (e) {
@@ -614,10 +683,16 @@
     if (!document.documentElement.classList.contains("show-lane")) return;
     if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    var cur = ($("world") && $("world").getAttribute("data-place")) || "square";
-    var i = DEST_ORDER.indexOf(cur);
-    var next = DEST_ORDER[(i + (e.key === "ArrowRight" ? 1 : -1) + DEST_ORDER.length) % DEST_ORDER.length];
-    location.hash = next;
+    e.preventDefault();
+    stepWalk(e.key === "ArrowRight" ? 1 : -1);
+  });
+  if ($("walkLeft")) $("walkLeft").addEventListener("click", function (e) {
+    e.stopPropagation();
+    stepWalk(-1);
+  });
+  if ($("walkRight")) $("walkRight").addEventListener("click", function (e) {
+    e.stopPropagation();
+    stepWalk(1);
   });
   countVillage();
   window.addEventListener("hashchange", route);

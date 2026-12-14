@@ -87,6 +87,8 @@ Demo mode does not call the network. Add it to a page that already has a worker 
 
 The presence pill is quiet mode. One click hides fellow travelers and your own marker. Say Hello offers Wave, Admire Craft, and Ring Lantern. A name is optional.
 
+On the path, the gold figure labeled You is this visitor. Other people in the same place are green lantern bearers with their names. Arrow keys, Walk left, Walk right, or a tap on the path move that figure. A quick sideways swipe, the dock, and the cottage pins still jump from one cottage to the next. The worker repeats each visitor's name, so the page tucks the path position onto the end of that name and strips the two numbers before anyone reads it.
+
 ## Tests
 
 ```bash

@@ -249,7 +249,17 @@ test("the page keeps a single presence config and the village already shipped", 
   assert.match(presence, /data-presence-url/);
   assert.match(presence, /Just you, for now/);
   assert.match(presence, /You waved from /);
+  assert.match(presence, /presence-figure/);
+  assert.match(presence, /data-walk-x/);
+  assert.match(html, /id="walkLeft"/);
+  assert.match(html, /id="walkRight"/);
   assert.match(css, /\.presence-hud/);
+  assert.match(css, /\.presence-figure/);
+  assert.match(css, /\.walk-pad/);
+  const worldJs = readFileSync(new URL("assets/world.js", root), "utf8");
+  assert.match(worldJs, /data-walk-x/);
+  assert.match(worldJs, /function stepWalk/);
+  assert.equal(worldJs.includes("\u2014"), false);
   assert.equal(css.includes("\u2014"), false);
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   assert.match(readme, /wrangler deploy/);

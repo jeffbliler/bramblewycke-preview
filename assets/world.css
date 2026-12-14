@@ -680,7 +680,7 @@ html.show-lane #world {
 .world[data-place="weaver"] .stage-img[data-cottage="weaver"],
 .world[data-place="storyloom"] .stage-img[data-cottage="storyloom"] { opacity: 1; }
 #atmo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pins { position: absolute; inset: 0; z-index: 2; }
+.pins { position: absolute; inset: 0; z-index: 3; }
 .world:not([data-place="square"]) .pins { display: none; }
 .pin {
   position: absolute;
@@ -854,11 +854,12 @@ html.show-lane #world {
 .loom-float .btn { width: 100%; margin-top: 8px; }
 .loom-float .star { color: #8a6230; font-weight: bold; }
 @media (max-width: 800px) {
-  .loom-float { top: auto; bottom: 148px; right: 12px; left: 12px; width: auto; max-height: 34vh; overflow: auto; }
-  .welcomer-badge { left: 12px; right: auto; max-width: calc(100% - 24px); bottom: 86px; }
-  .welcomer-card { left: 12px; right: 12px; width: auto; bottom: 140px; }
+  .loom-float { top: auto; bottom: 196px; right: 12px; left: 12px; width: auto; max-height: 34vh; overflow: auto; }
+  .welcomer-badge { left: 12px; right: auto; max-width: calc(100% - 180px); bottom: 136px; }
+  .welcomer-card { left: 12px; right: 12px; width: auto; bottom: 188px; }
   .world[data-place="storyloom"] .welcomer-card { bottom: auto; top: 118px; }
   .pin { font-size: 13px; }
+  .walk-pad { bottom: 80px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .welcomer-lantern { animation: none; }
@@ -867,8 +868,90 @@ html.show-lane #world {
 .presence-lanterns {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 5;
   pointer-events: none;
+}
+.presence-figure {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+  margin-left: -32px;
+  transform: translateY(-100%);
+  transition: left 0.85s linear, top 0.85s linear;
+  pointer-events: none;
+}
+.presence-figure b {
+  margin-top: 2px;
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #fffaf0;
+  background: rgba(18, 28, 22, 0.82);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.presence-figure.is-you b {
+  background: #f3e2b0;
+  color: #1c3a2c;
+}
+.bearer {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 46px;
+}
+.bearer::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f3d2b0;
+  box-shadow: 0 0 0 2px #3d2a19;
+}
+.bearer::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  width: 12px;
+  height: 20px;
+  border-radius: 7px 7px 5px 5px;
+  background: #2f6b4f;
+  box-shadow:
+    16px 6px 0 0 #f2c56a,
+    16px 6px 12px 3px rgba(224, 150, 50, 0.95);
+}
+.presence-figure.is-you .bearer::after { background: #c99a4a; }
+.walk-pad {
+  position: absolute;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+.walk-pad button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid #f3e2b0;
+  background: rgba(18, 28, 22, 0.86);
+  color: #f7f4ee;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .presence-dot {
   position: absolute;
@@ -1032,9 +1115,11 @@ html[data-mood="night"] .presence-glow {
   touch-action: manipulation;
 }
 @media (max-width: 800px) {
-  .presence-hud { right: 12px; bottom: 140px; }
+  .presence-hud { right: 8px; bottom: 136px; max-width: 156px; }
+  .presence-row { flex-direction: column; align-items: flex-end; }
   .world[data-place="storyloom"] .world-bar { padding-bottom: 62px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .presence-dot, .presence-toast, .presence-glow { animation: none; }
+  .presence-figure { transition: none; }
 }
