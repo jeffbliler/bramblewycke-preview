@@ -24,11 +24,11 @@
       storyloom: "Story Loom"
     };
     var DEMO = [
-      { id: "d1", name: "Mara", scene: "square" },
-      { id: "d2", name: "Ned", scene: "square" },
-      { id: "d3", name: "Ellis", scene: "potter" },
-      { id: "d4", name: "Anna", scene: "weaver" },
-      { id: "d5", name: "Ivy", scene: "storyloom" }
+      { id: "d1", name: "Mara", scene: "square", x: 36, y: 74 },
+      { id: "d2", name: "Ned", scene: "square", x: 62, y: 76 },
+      { id: "d3", name: "Ellis", scene: "potter", x: 40, y: 70 },
+      { id: "d4", name: "Anna", scene: "weaver", x: 48, y: 70 },
+      { id: "d5", name: "Ivy", scene: "storyloom", x: 44, y: 72 }
     ];
     var memory = {};
     var socket = null;
@@ -52,6 +52,41 @@
       if (s.length > 24) s = s.slice(0, 24).trim();
       return s || "Traveler";
     }
+
+    function unpackFellow(raw) {
+      var s = cleanName(raw);
+      var match = /^(.*)\s+(\d{1,3})\s+(\d{1,3})$/.exec(s);
+      if (!match) return { name: s, x: null, y: null };
+      var x = Number(match[2]);
+      var y = Number(match[3]);
+      if (x > 100 || y > 100) return { name: s, x: null, y: null };
+      return { name: cleanName(match[1]), x: x, y: y };
+    }
+
+    function packFellow(name, x, y) {
+      var base = unpackFellow(name).name;
+      if (base.length > 16) base = base.slice(0, 16).trim();
+      if (!base) base = "Traveler";
+      var px = Math.round(Number(x));
+      var py = Math.round(Number(y));
+      if (px !== px || py !== py || px < 0 || px > 100 || py < 0 || py > 100) return base;
+      return base + " " + px + " " + py;
+    }
+
+    function selfSpot() {
+      var x = Number(world.getAttribute("data-walk-x"));
+      var y = Number(world.getAttribute("data-walk-y"));
+      if (x !== x) x = 50;
+      if (y !== y) y = 74;
+      return {
+        x: Math.max(0, Math.min(100, x)),
+        y: Math.max(0, Math.min(100, y))
+      };
+    }
+
+    var lastPacked = "";
+    var lastPosAt = 0;
+    var posTimer = 0;
 
     function storeGet(area, key) {
       try {
@@ -131,7 +166,7 @@
 
     function phrase(kind, name, scene, self) {
       var place = placeName(scene);
-      var who = cleanName(name);
+      var who = unpackFellow(name).name;
       if (self) {
         if (kind === "wave") return "You waved from " + place + ".";
         if (kind === "admire") return "You paused to admire the craft.";
@@ -214,16 +249,69 @@
       hud.setAttribute("data-state", state.quiet ? "quiet" : state.mode);
       if (nameInput && document.activeElement !== nameInput) nameInput.value = state.name;
       placeHud();
+      paintFigures();
+    }
+
+    function paintFigures() {
       if (!lanterns) return;
-      lanterns.textContent = "";
+      var spot = selfSpot();
+      var rows = [{ id: "you", name: "You", x: spot.x, y: spot.y, you: true }];
       peopleHere().forEach(function (p, index) {
-        var pos = dotPosition(p.id, state.scene, index);
-        var dot = document.createElement("span");
-        dot.className = "presence-dot";
-        dot.style.left = pos.x.toFixed(2) + "%";
-        dot.style.top = pos.y.toFixed(2) + "%";
-        lanterns.appendChild(dot);
+        rows.push({
+          id: String(p.id || ("f" + index)),
+          name: p.name,
+          x: typeof p.x === "number" ? p.x : 30 + (index * 12) % 48,
+          y: typeof p.y === "number" ? p.y : spot.y,
+          you: false
+        });
       });
+      var keep = {};
+      for (var i = 0; i < rows.length; i++) keep[rows[i].id] = true;
+      var kids = Array.prototype.slice.call(lanterns.children);
+      for (var k = 0; k < kids.length; k++) {
+        if (!keep[kids[k].getAttribute("data-id")]) lanterns.removeChild(kids[k]);
+      }
+      for (var r = 0; r < rows.length; r++) placeFigure(rows[r]);
+    }
+
+    function placeFigure(p) {
+      var fig = null;
+      var kids = lanterns.children;
+      for (var i = 0; i < kids.length; i++) {
+        if (kids[i].getAttribute("data-id") === p.id) fig = kids[i];
+      }
+      if (!fig) {
+        fig = document.createElement("span");
+        fig.setAttribute("data-id", p.id);
+        var body = document.createElement("i");
+        body.className = "bearer";
+        body.setAttribute("aria-hidden", "true");
+        var cap = document.createElement("b");
+        fig.appendChild(body);
+        fig.appendChild(cap);
+        lanterns.appendChild(fig);
+      }
+      fig.className = "presence-figure" + (p.you ? " is-you" : "");
+      fig.style.left = Math.max(8, Math.min(92, p.x)).toFixed(1) + "%";
+      fig.style.top = Math.max(46, Math.min(86, p.y)).toFixed(1) + "%";
+      var cap = fig.querySelector("b");
+      if (cap) cap.textContent = p.you ? "You" : cleanName(p.name);
+    }
+
+    function sendPos(force) {
+      if (demoMode || state.quiet || !state.linked) return;
+      var spot = selfSpot();
+      var packed = packFellow(state.name, spot.x, spot.y);
+      if (!force && packed === lastPacked) return;
+      var t = Date.now();
+      if (!force && t - lastPosAt < 1100) {
+        clearTimeout(posTimer);
+        posTimer = setTimeout(function () { sendPos(false); }, 1100);
+        return;
+      }
+      lastPosAt = t;
+      lastPacked = packed;
+      send({ t: "name", name: packed });
     }
 
     function showToast(text) {
@@ -298,7 +386,15 @@
           if (Array.isArray(data.here)) {
             data.here.slice(0, 8).forEach(function (row) {
               if (!row || typeof row.id !== "string") return;
-              state.here.push({ id: row.id.slice(0, 32), name: cleanName(row.name) });
+              var unpacked = unpackFellow(row.name);
+              var x = typeof row.x === "number" ? row.x : unpacked.x;
+              var y = typeof row.y === "number" ? row.y : unpacked.y;
+              state.here.push({
+                id: row.id.slice(0, 32),
+                name: unpacked.name,
+                x: x,
+                y: y
+              });
             });
           }
         }
@@ -350,7 +446,14 @@
         connecting = false;
         storeSet("session", "bw-presence-shard", shard);
         state.sentScene = state.scene;
-        send({ t: "hello", name: state.name, scene: state.scene, quiet: state.quiet });
+        send({ t: "hello", name: unpackFellow(state.name).name, scene: state.scene, quiet: state.quiet });
+        if (!state.quiet) {
+          var spot = selfSpot();
+          var packed = packFellow(state.name, spot.x, spot.y);
+          lastPacked = packed;
+          lastPosAt = Date.now();
+          send({ t: "name", name: packed });
+        }
         stopBeat();
         beatTimer = setInterval(function () { send({ t: "beat" }); }, 25000);
       };
@@ -460,6 +563,7 @@
       }
       if (!socket && !connecting) connect(0);
       render();
+      sendPos(false);
     }
 
     pill.addEventListener("click", function (e) {
@@ -472,6 +576,7 @@
       }
       render();
       if (!demoMode && state.linked) send({ t: "quiet", quiet: state.quiet });
+      if (!state.quiet) sendPos(true);
     });
 
     hello.addEventListener("click", function (e) {
@@ -501,7 +606,7 @@
         state.name = cleanName(nameInput.value);
         nameInput.value = state.name;
         storeSet("local", "bw-presence-name", state.name);
-        if (!demoMode && state.linked) send({ t: "name", name: state.name });
+        if (!demoMode && state.linked) sendPos(true);
       });
     }
 
@@ -519,7 +624,7 @@
     if (window.MutationObserver) {
       var watch = new MutationObserver(sync);
       watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-      watch.observe(world, { attributes: true, attributeFilter: ["data-place"] });
+      watch.observe(world, { attributes: true, attributeFilter: ["data-place", "data-walk-x", "data-walk-y"] });
     }
     window.addEventListener("resize", function () { try { placeHud(); } catch (err) {} });
     if (window.ResizeObserver) {
