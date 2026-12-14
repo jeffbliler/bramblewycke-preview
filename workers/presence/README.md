@@ -29,10 +29,10 @@ From this directory, after `npx wrangler login`:
 npx wrangler deploy
 ```
 
-Wrangler prints the worker URL, for example `https://bramblewycke-presence.<account>.workers.dev`.
+Wrangler prints the worker URL. The deployed worker is `https://bramblewycke-presence.jeff-bliler.workers.dev`.
 
 ```bash
-curl -s https://bramblewycke-presence.<account>.workers.dev/health
+curl -s https://bramblewycke-presence.jeff-bliler.workers.dev/health
 ```
 
 You want `{"ok":true,"service":"bramblewycke-presence"}`.
@@ -63,19 +63,19 @@ The page opens a socket only when a worker origin is set. Either place works. If
 - `data-presence-url` on `#world` in `index.html`
 - `window.BRAMBLEWYCKE_PRESENCE_URL`, assigned before `assets/presence.js` loads
 
-Use the origin only:
+Use the origin only. The live `index.html` already points `#world` at the deployed worker:
 
 ```html
-<section id="world" data-presence-url="https://bramblewycke-presence.<account>.workers.dev">
+<section id="world" data-presence-url="https://bramblewycke-presence.jeff-bliler.workers.dev">
 ```
 
-or:
+The same origin can be set in script instead. If both are set, the script value wins:
 
 ```html
-<script>window.BRAMBLEWYCKE_PRESENCE_URL = "https://bramblewycke-presence.<account>.workers.dev";</script>
+<script>window.BRAMBLEWYCKE_PRESENCE_URL = "https://bramblewycke-presence.jeff-bliler.workers.dev";</script>
 ```
 
-Leave the attribute empty until you deploy. The square then stays on "Just you, for now" and does not open a socket.
+An empty attribute stays on "Just you, for now" and does not open a socket.
 
 To preview the presence HUD, the lantern markers, and Say Hello before deploy, open:
 

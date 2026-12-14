@@ -228,7 +228,9 @@ test("the page keeps a single presence config and the village already shipped", 
   const html = readFileSync(new URL("index.html", root), "utf8");
   const presence = readFileSync(new URL("assets/presence.js", root), "utf8");
   const css = readFileSync(new URL("assets/world.css", root), "utf8");
-  assert.match(html, /data-presence-url=""/);
+  assert.deepEqual(html.match(/data-presence-url="[^"]*"/g), [
+    'data-presence-url="https://bramblewycke-presence.jeff-bliler.workers.dev"'
+  ]);
   assert.match(html, /assets\/presence\.js/);
   assert.match(html, /cloudflareinsights\.com\/beacon\.min\.js/);
   assert.match(html, /Founding 100/);
