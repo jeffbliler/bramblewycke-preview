@@ -30,11 +30,13 @@
   var lane = (!h && /(?:^|[?&])at=/.test(location.search)) || h === "square" || h === "village" || h === "lane" || h === "potter" || h === "blacksmith" || h === "weaver" || h === "storyloom" || h === "story-loom";
   var journal = h === "journal" || h === "build-journal";
   var cottage = {"cottage-4":1,"story-loom-legacy":1,"claim-cottage":1,"ollie-and-andy":1,"year-you-arrived":1,"grandmothers-table":1,"grandmother-s-table":1};
+  var villagers = h === "villagers" || h === "meet-the-villagers" || h.indexOf("villager-") === 0;
   var root = document.documentElement;
-  root.classList.remove("show-directory", "show-cottage", "show-journal", "show-lane");
+  root.classList.remove("show-directory", "show-cottage", "show-journal", "show-lane", "show-villagers");
   if (lane) root.classList.add("show-lane");
   else if (journal) root.classList.add("show-journal");
   else if (cottage[h]) root.classList.add("show-cottage");
+  else if (villagers) root.classList.add("show-villagers");
   else root.classList.add("show-directory");
 })();
 </script>
@@ -132,10 +134,11 @@ body:has(#dlg.show) #craft{display:none}
 body.chatting .pad,body.chatting .act,body.chatting #dist,body.chatting #stop,body.chatting #hint,body.chatting #craft{display:none}
 @media (min-width:700px){#chat{left:auto;right:16px;bottom:16px;margin:0;width:410px;height:min(620px,calc(100dvh - 120px));border-bottom:3px solid #7a5533;border-radius:18px;padding-bottom:10px}body.chatting #craft{display:block}}
 
-#directory,#cottage,#journal{display:none}
+#directory,#cottage,#journal,#villagers{display:none}
 html.show-directory #directory{display:block}
 html.show-cottage #cottage{display:block}
 html.show-journal #journal{display:block}
+html.show-villagers #villagers{display:block}
 html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,html:not(.show-lane) #begin,html:not(.show-lane) #craft,html:not(.show-lane) #stop,html:not(.show-lane) #dist,html:not(.show-lane) #dlg,html:not(.show-lane) #chat,html:not(.show-lane) .pad,html:not(.show-lane) .act{display:none!important}
 .sheet{position:fixed;inset:0;z-index:40;overflow:auto;background:#f3e2c6;-webkit-overflow-scrolling:touch}
 
@@ -171,6 +174,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
     <nav class="lane-nav" aria-label="Village">
       <a href="#square" data-nav="square">Village Square</a>
       <a href="#directory" data-nav="directory">Directory</a>
+      <a href="#villagers" data-nav="villagers">Villagers</a>
       <a href="#founding" data-nav="founding">Founding Villagers</a>
       <a href="#journal" data-nav="journal">Build Journal</a>
     </nav>
@@ -258,6 +262,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
       <nav aria-label="Village">
         <a href="#square" data-nav="square">Village Square</a>
         <a href="#directory" data-nav="directory">Directory</a>
+        <a href="#villagers" data-nav="villagers">Villagers</a>
         <a href="#founding" data-nav="founding">Founding Villagers</a>
         <a href="#journal" data-nav="journal">Build Journal</a>
       </nav>
@@ -275,6 +280,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         <p>Step inside real workshops, meet the hands behind the craft, and buy directly from vetted human artisans.</p>
         <div class="atlas-actions">
           <a class="btn solid" href="#square">Enter the Village Square</a>
+          <a class="btn ghost" href="#villagers">Meet the Villagers</a>
           <a class="btn ghost" href="#claim-cottage">Join the Founding 100</a>
         </div>
         <div class="tod" role="group" aria-label="Time of day">
@@ -328,7 +334,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         </label>
       </div>
     </div>
-    <p id="empty" class="notice" hidden>No cottages match that search. Try another specialty, or clear the search.</p>
+    <p id="empty" class="notice" hidden>No cottages match that search. Try another specialty, or clear the search. You can also <a href="#villagers">meet the villagers</a>.</p>
 
     <section id="storybooks" data-section="storybooks">
       <header class="band">
@@ -339,7 +345,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         <p class="url"><a href="#storybooks">bramblewycke.com/#storybooks</a></p>
       </header>
       <div class="split" data-grid>
-        <article class="cottage-card" data-cottage data-specialty="storybooks" data-founding="1" data-online="1" data-artisan="0" data-keeper="1" data-name="Story Loom Legacy" data-order="1" data-search="story loom legacy storybooks jeff ollie andy grandmother founding villager cottage 4">
+        <article class="cottage-card" data-cottage data-specialty="storybooks" data-founding="1" data-online="1" data-artisan="0" data-keeper="1" data-name="Story Loom Legacy" data-order="1" data-search="story loom legacy storybooks jeff ollie andy grandmother founding villager cottage 4 corinne bookbinder">
           <div class="shot book">
             <img src="assets/story-year-you-arrived.webp" width="720" height="960" alt="Open heirloom storybook with a watercolor of a sleeping newborn, sample art for The Year You Arrived at Story Loom Legacy" loading="lazy">
             <span class="flag">Cottage #4</span>
@@ -369,6 +375,10 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
           <a class="btn solid" href="#claim-cottage">Ask About a Founding Cottage -&gt;</a>
         </aside>
       </div>
+      <a class="keeper-link keeper-row" href="#villager-corinne">
+        <img src="assets/villagers/corinne.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+        <span><b>Corinne, bookbinder</b><small>She binds stories by hand in the Story Quarter.</small></span>
+      </a>
     </section>
 
     <section id="makers" data-section="makers">
@@ -380,7 +390,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         <p class="url"><a href="#ceramics">#ceramics</a> · <a href="#woodworking">#woodworking</a> · <a href="#textiles">#textiles</a></p>
       </header>
       <div class="trio" data-grid>
-        <article id="ceramics" class="cottage-card" data-cottage data-specialty="ceramics" data-founding="0" data-online="1" data-artisan="1" data-keeper="1" data-name="Hearth and Clay Pottery" data-order="2" data-search="hearth clay pottery ceramics potter jug cup bowl kiln">
+        <article id="ceramics" class="cottage-card" data-cottage data-specialty="ceramics" data-founding="0" data-online="1" data-artisan="1" data-keeper="1" data-name="Hearth and Clay Pottery" data-order="2" data-search="hearth clay pottery ceramics potter jug cup bowl kiln nell">
           <div class="shot">
             <img src="assets/potter-clay-jug.webp" width="480" height="640" alt="Speckled stoneware jug and cup on linen, sample pottery from the Hearth and Clay stall" loading="lazy">
             <span class="flag">Cottage #1</span>
@@ -398,9 +408,13 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
               </div>
               <button type="button" class="visit" data-visit="potter">Visit Cottage -&gt;</button>
             </div>
+            <a class="keeper-link" href="#villager-nell">
+              <img src="assets/villagers/nell.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+              <span><b>Nell, potter</b><small>Meet her on Kiln Lane.</small></span>
+            </a>
           </div>
         </article>
-        <article id="woodworking" class="cottage-card" data-cottage data-specialty="woodworking" data-founding="0" data-online="1" data-artisan="0" data-keeper="1" data-name="Anvil and Pine Blacksmith" data-order="3" data-search="anvil pine blacksmith woodworking forge iron hook hinge candlestick">
+        <article id="woodworking" class="cottage-card" data-cottage data-specialty="woodworking" data-founding="0" data-online="1" data-artisan="0" data-keeper="1" data-name="Anvil and Pine Blacksmith" data-order="3" data-search="anvil pine blacksmith woodworking forge iron hook hinge candlestick silas eli woodturner">
           <div class="shot">
             <img src="assets/blacksmith-hearth-hook.webp" width="480" height="640" alt="Hand-forged iron hearth hook with a twisted stem, sample work from the blacksmith's stall" loading="lazy">
             <span class="flag">Cottage #2</span>
@@ -418,9 +432,17 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
               </div>
               <button type="button" class="visit" data-visit="blacksmith">Visit Cottage -&gt;</button>
             </div>
+            <a class="keeper-link" href="#villager-silas">
+              <img src="assets/villagers/silas.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+              <span><b>Silas, blacksmith</b><small>He keeps the forge on Timber Row.</small></span>
+            </a>
+            <a class="keeper-link" href="#villager-eli">
+              <img src="assets/villagers/eli.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+              <span><b>Eli, woodturner</b><small>He turns bowls on the same row.</small></span>
+            </a>
           </div>
         </article>
-        <article id="textiles" class="cottage-card" data-cottage data-specialty="textiles" data-founding="0" data-online="0" data-artisan="0" data-keeper="0" data-name="Loom and Meadow Weaver" data-order="4" data-search="loom meadow weaver textiles fiber wool linen shawl runner tapestry">
+        <article id="textiles" class="cottage-card" data-cottage data-specialty="textiles" data-founding="0" data-online="0" data-artisan="0" data-keeper="0" data-name="Loom and Meadow Weaver" data-order="4" data-search="loom meadow weaver textiles fiber wool linen shawl runner tapestry ada">
           <div class="shot">
             <img src="assets/weaver-wool-runner.webp" width="480" height="640" alt="Folded handwoven wool runner in rust, cream, and brown stripes with a wooden shuttle, sample work from the weaver's stall" loading="lazy">
             <span class="flag">Cottage #3</span>
@@ -438,6 +460,10 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
               </div>
               <button type="button" class="visit" data-visit="weaver">Visit Cottage -&gt;</button>
             </div>
+            <a class="keeper-link" href="#villager-ada">
+              <img src="assets/villagers/ada.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+              <span><b>Ada, weaver</b><small>Meet her on Loom Walk.</small></span>
+            </a>
           </div>
         </article>
       </div>
@@ -452,7 +478,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         <p class="url"><a href="#collectibles">bramblewycke.com/#collectibles</a></p>
       </header>
       <div class="split" data-grid>
-        <article class="cottage-card" data-cottage data-specialty="collectibles" data-founding="0" data-online="1" data-artisan="1" data-keeper="0" data-name="Bramblewycke Hummel and Heirloom Exchange" data-order="5" data-search="hummel heirloom collectibles vintage porcelain figurine merchant trade">
+        <article class="cottage-card" data-cottage data-specialty="collectibles" data-founding="0" data-online="1" data-artisan="1" data-keeper="0" data-name="Bramblewycke Hummel and Heirloom Exchange" data-order="5" data-search="hummel heirloom collectibles vintage porcelain figurine merchant trade idris collector">
           <div class="shot">
             <img src="assets/hummel-stall.svg" width="640" height="480" alt="Demo stall illustration of a vintage porcelain keepsake on a wooden shelf beside a lantern" loading="lazy">
             <span class="flag">Demo stall</span>
@@ -470,6 +496,10 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
               </div>
               <button type="button" class="visit" data-visit="hummel">Visit Cottage -&gt;</button>
             </div>
+            <a class="keeper-link" href="#villager-idris">
+              <img src="assets/villagers/idris.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+              <span><b>Idris, collector</b><small>He looks after heirlooms on Collectors' Lane.</small></span>
+            </a>
           </div>
         </article>
         <aside class="claim" data-claim>
@@ -489,6 +519,10 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         <a class="pill soon" href="#food">Artisan Food &amp; Pantry · #food</a>
       </div>
       <p>A new specialty section unlocks as soon as its first maker joins, so the village only grows neighborhoods that real artisans fill.</p>
+      <a class="keeper-link" href="#villager-maren">
+        <img src="assets/villagers/maren.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+        <span><b>Maren, beekeeper</b><small>She keeps the hives for the pantry lane, which opens when its first maker joins.</small></span>
+      </a>
     </section>
     <footer class="foot">
       <span>0% Sales Commission · Direct Warm Handoff to Every Maker</span>
@@ -508,6 +542,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
       <nav aria-label="Village">
         <a href="#square" data-nav="square">Village Square</a>
         <a href="#directory" data-nav="directory">Directory</a>
+        <a href="#villagers" data-nav="villagers">Villagers</a>
         <a href="#founding" data-nav="founding">Founding Villagers</a>
         <a href="#journal" data-nav="journal">Build Journal</a>
       </nav>
@@ -665,6 +700,11 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
         </form>
       </aside>
     </div>
+    <p class="kicker">In the Story Quarter</p>
+    <a class="keeper-link keeper-row" href="#villager-corinne">
+      <img src="assets/villagers/corinne.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+      <span><b>Corinne, bookbinder</b><small>She binds the village storybooks by hand.</small></span>
+    </a>
     <footer class="foot">
       <span>0% Sales Commission · Direct Warm Handoff to Every Maker</span>
       <span>Sample pictures show the kind of book Story Loom Legacy makes for a family.</span>
@@ -682,6 +722,7 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
       <nav aria-label="Village">
         <a href="#square" data-nav="square">Village Square</a>
         <a href="#directory" data-nav="directory">Directory</a>
+        <a href="#villagers" data-nav="villagers">Villagers</a>
         <a href="#founding" data-nav="founding">Founding Villagers</a>
         <a href="#journal" data-nav="journal">Build Journal</a>
       </nav>
@@ -717,6 +758,179 @@ html:not(.show-lane) .top,html:not(.show-lane) #jump,html:not(.show-lane) #hint,
     </div>
     <footer class="foot">
       <span>0% Sales Commission · Direct Warm Handoff to Every Maker</span>
+    </footer>
+  </div>
+</section>
+
+<section id="villagers" class="sheet" aria-label="Meet the Villagers">
+  <header class="vh">
+    <div class="wrap vh-row">
+      <a class="brand" href="#directory">
+        <svg class="leaf" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2a1c10"/><path d="M16 5c1 6 4 8 9 9-5 2-8 6-9 13-1-7-4-11-9-13 5-1 8-3 9-9z" fill="#d7b15a"/><path d="M16 8c.6 4 2.4 5.4 5.6 6.1C18.4 15.2 16.6 18 16 23c-.6-5-2.4-7.8-5.6-8.9C13.6 13.4 15.4 12 16 8z" fill="#6f9a3a"/></svg>
+        <span><b>BRAMBLEWYCKE</b><small>A virtual artisan village</small></span>
+      </a>
+      <nav aria-label="Village">
+        <a href="#square" data-nav="square">Village Square</a>
+        <a href="#directory" data-nav="directory">Directory</a>
+        <a href="#villagers" data-nav="villagers">Villagers</a>
+        <a href="#founding" data-nav="founding">Founding Villagers</a>
+        <a href="#journal" data-nav="journal">Build Journal</a>
+      </nav>
+      <p class="live">
+        <span class="live-pill"><i></i><b class="live-artisans">2 Artisans Live</b></span>
+        <span class="live-pill"><i></i><b class="live-keepers">3 AI Shopkeepers On Duty</b></span>
+      </p>
+    </div>
+  </header>
+  <div class="wrap page-intro">
+    <p class="crumb"><a href="#directory">Bramblewycke</a> · Meet the Villagers</p>
+    <h1>Meet the Villagers</h1>
+    <p>The lane has its own people. Five walk with you from the start. Ten keep a craft, and where a cottage is already open, you can go and see it.</p>
+
+    <div class="villager-group">
+      <h2>On the lane</h2>
+      <p>Five villagers you meet as you walk.</p>
+      <div class="villager-grid">
+        <article class="villager-card" id="villager-hollis">
+          <img src="assets/villagers/hollis.webp" width="600" height="800" alt="Hollis Brambly, lamplighter, an older man holding a wooden staff with a paper lantern" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Lamplighter</p>
+            <h3>Hollis Brambly</h3>
+            <p>Hollis walks the lane at dusk with a paper lantern on his staff, and he lights the way cottage by cottage.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-pip">
+          <img src="assets/villagers/pip.webp" width="600" height="800" alt="Pip Calloway, market crier, a young man holding a turned-wood bell" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Market Crier</p>
+            <h3>Pip Calloway</h3>
+            <p>Pip rings a turned-wood bell when the market opens, and the lane comes out to listen.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-wren">
+          <img src="assets/villagers/wren.webp" width="600" height="800" alt="Wren Ashdown, district guide, a man in a work apron holding a clay mug" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Craftsman on Break and District Guide</p>
+            <h3>Wren Ashdown</h3>
+            <p>Wren is a craftsman on a break, and he walks visitors to the right workshop with a clay mug in hand.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-june">
+          <img src="assets/villagers/june.webp" width="600" height="800" alt="Juniper Fairleigh, called June, the gardener, holding a willow basket of greens" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Gardener</p>
+            <h3>Juniper &quot;June&quot; Fairleigh</h3>
+            <p>June tends the gardens between the cottages, and her willow basket is usually full of greens.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-tobias">
+          <img src="assets/villagers/tobias.webp" width="600" height="800" alt="Tobias, the courier, holding a messenger bag and a wrapped parcel" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Courier</p>
+            <h3>Tobias</h3>
+            <p>Tobias carries parcels from door to door, and he starts his rounds once ten cottages are open.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="villager-group">
+      <h2>Cottage keepers</h2>
+      <p>Ten keepers, each with a craft. If their lane is already on the directory, the card will take you there.</p>
+      <div class="villager-grid">
+        <article class="villager-card" id="villager-silas">
+          <img src="assets/villagers/silas.webp" width="600" height="800" alt="Silas, the blacksmith, holding a bundle of split kindling" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Blacksmith</p>
+            <h3>Silas</h3>
+            <p>Silas keeps the forge at Anvil and Pine, and he starts the day with a bundle of kindling.</p>
+            <p class="villager-place"><a href="#woodworking">Visit Timber Row</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-nell">
+          <img src="assets/villagers/nell.webp" width="600" height="800" alt="Nell, the potter, holding a small terracotta jug" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Potter</p>
+            <h3>Nell</h3>
+            <p>Nell throws quiet pots on the wheel, and she likes a jug that feels good in the hand.</p>
+            <p class="villager-place"><a href="#ceramics">Visit Kiln Lane</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-ada">
+          <img src="assets/villagers/ada.webp" width="600" height="800" alt="Ada, the weaver, holding a striped wool blanket" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Weaver</p>
+            <h3>Ada</h3>
+            <p>Ada weaves wool in meadow colors, and she folds each runner as if it were a gift.</p>
+            <p class="villager-place"><a href="#textiles">Visit Loom Walk</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-eli">
+          <img src="assets/villagers/eli.webp" width="600" height="800" alt="Eli, the woodturner, holding a maple bowl" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Woodturner</p>
+            <h3>Eli</h3>
+            <p>Eli turns maple bowls on the lathe until they are smooth enough for the supper table.</p>
+            <p class="villager-place"><a href="#woodworking">Visit Timber Row</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-rosalind">
+          <img src="assets/villagers/rosalind.webp" width="600" height="800" alt="Rosalind, the glassmaker, holding a frosted sea-green bottle" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Glassmaker</p>
+            <h3>Rosalind</h3>
+            <p>Rosalind shapes glass the color of shallow water, and she holds each bottle up to the light.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-hazel">
+          <img src="assets/villagers/hazel.webp" width="600" height="800" alt="Hazel, the candlemaker, holding beeswax tapers" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Candlemaker</p>
+            <h3>Hazel</h3>
+            <p>Hazel dips beeswax tapers and lets them cool, so the cottages can have a gentle light.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-idris">
+          <img src="assets/villagers/idris.webp" width="600" height="800" alt="Idris, the collector, holding a small heirloom figurine" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Collector</p>
+            <h3>Idris</h3>
+            <p>Idris looks after old figurines, so a treasured piece can find its next shelf.</p>
+            <p class="villager-place"><a href="#collectibles">Visit Collectors' Lane</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-corinne">
+          <img src="assets/villagers/corinne.webp" width="600" height="800" alt="Corinne, the bookbinder, holding hand-bound books" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Bookbinder</p>
+            <h3>Corinne</h3>
+            <p>Corinne binds stories by hand, so a family can keep a book for a long time.</p>
+            <p class="villager-place"><a href="#storybooks">Visit the Story Quarter</a></p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-bram">
+          <img src="assets/villagers/bram.webp" width="600" height="800" alt="Bram, the leatherworker, holding a tan leather tote" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Leatherworker</p>
+            <h3>Bram</h3>
+            <p>Bram stitches leather totes that grow softer the longer you carry them.</p>
+          </div>
+        </article>
+        <article class="villager-card" id="villager-maren">
+          <img src="assets/villagers/maren.webp" width="600" height="800" alt="Maren, the beekeeper, holding a straw bee skep" loading="lazy" decoding="async">
+          <div class="villager-body">
+            <p class="villager-craft">Beekeeper</p>
+            <h3>Maren</h3>
+            <p>Maren tends the hives and sets honey aside for the day the pantry lane opens.</p>
+            <p class="villager-place"><a href="#food">Artisan Food and Pantry</a></p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span>0% Sales Commission · Direct Warm Handoff to Every Maker</span>
+      <span><a href="#directory">Back to the directory</a></span>
     </footer>
   </div>
 </section>
