@@ -64,19 +64,22 @@
     return h === "square" || h === "village" || h === "lane" || h === "potter" || h === "blacksmith" || h === "weaver" || h === "storyloom" || h === "story-loom" || (!h && q.has("at"));
   }
   function isJournal(h) { return h === "journal" || h === "build-journal"; }
+  function isVillagers(h) {
+    return h === "villagers" || h === "meet-the-villagers" || h.indexOf("villager-") === 0;
+  }
   function isCottage(h) {
     return h === "cottage-4" || h === "story-loom-legacy" || h === "claim-cottage" || !!PIECE_HASH[h];
   }
 
   function show(mode) {
     var root = document.documentElement;
-    ["directory", "cottage", "journal", "lane"].forEach(function (name) {
+    ["directory", "cottage", "journal", "lane", "villagers"].forEach(function (name) {
       root.classList.toggle("show-" + name, name === mode);
     });
     if (mode === "lane") startAtmo();
     else stopAtmo();
     if (mode !== "lane") {
-      var sheet = mode === "directory" ? $("directory") : mode === "cottage" ? $("cottage") : $("journal");
+      var sheet = mode === "directory" ? $("directory") : mode === "cottage" ? $("cottage") : mode === "villagers" ? $("villagers") : $("journal");
       if (sheet) sheet.scrollTop = 0;
     }
   }
@@ -371,6 +374,15 @@
     if (isJournal(h)) {
       show("journal");
       markNav("journal");
+      return;
+    }
+    if (isVillagers(h)) {
+      show("villagers");
+      markNav("villagers");
+      if (h.indexOf("villager-") === 0) {
+        var person = document.getElementById(h);
+        if (person) requestAnimationFrame(function () { person.scrollIntoView({ block: "start" }); });
+      }
       return;
     }
     if (isCottage(h)) {
